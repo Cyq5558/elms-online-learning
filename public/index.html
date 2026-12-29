@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线学习管理系统</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%231f6f8b'/><path d='M6 10l6-4 6 4-6 4z' fill='%23fff'/></svg>">
+<style>
+:root{
+  --sidebar:#16323f; --sidebar-2:#1d4354; --ink:#1f2933; --ink-2:#52606d; --ink-3:#7b8794;
+  --line:#e4e9ee; --bg:#f3f6f8; --card:#ffffff; --primary:#1f6f8b; --primary-d:#16566d;
+  --primary-soft:#e6f1f5; --amber:#c8862a; --green:#2e8b6f; --red:#c0504d; --blue:#3d7bc4;
+  --radius:10px; --shadow:0 1px 3px rgba(16,42,54,.10);
+  --font:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.6}
+button{font-family:var(--font);cursor:pointer}
+input,select,textarea{font-family:var(--font);font-size:14px}
+a{color:inherit;text-decoration:none}
+#view-login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#16323f 0%,#1f6f8b 60%,#2c8aa6 100%);padding:20px}
+.login-wrap{width:100%;max-width:880px;display:grid;grid-template-columns:1.1fr 1fr;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.login-brand{background:rgba(255,255,255,.08);color:#fff;padding:44px 38px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.login-brand .logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
+.login-brand .logo svg{width:30px;height:30px}
+.login-brand h2{font-size:25px;font-weight:700;line-height:1.4}
+.login-brand p{color:rgba(255,255,255,.78);font-size:14px;max-width:340px}
+.login-brand .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.login-brand .tags span{border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:4px 12px;font-size:12px}
+.login-form{background:#fff;padding:44px 38px}
+.login-form h3{font-size:20px;margin-bottom:6px}
+.login-form .sub{color:var(--ink-3);font-size:13px;margin-bottom:26px}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.field input,.field select{width:100%;height:42px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus{border-color:var(--primary)}
+.btn{height:42px;border-radius:8px;border:1px solid transparent;padding:0 18px;font-size:14px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn-primary{background:var(--primary);color:#fff;width:100%;font-weight:600}
+.btn-primary:hover{background:var(--primary-d)}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink-2)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-sm{height:32px;padding:0 12px;border-radius:7px;font-size:13px}
+.login-err{color:var(--red);font-size:13px;min-height:18px;margin-top:4px}
+.portal-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.portal-opt{position:relative;display:block;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.portal-opt input{position:absolute;opacity:0;pointer-events:none}
+.portal-opt span{display:block;font-weight:600;font-size:15px;color:var(--ink)}
+.portal-opt em{display:block;font-style:normal;font-size:12px;color:var(--ink-3);margin-top:3px}
+.portal-opt:has(input:checked){border-color:var(--primary);background:rgba(31,105,155,.06)}
+.portal-opt:has(input:checked) span{color:var(--primary)}
+.login-links{margin-top:14px;text-align:center;font-size:13px;color:var(--primary);cursor:pointer;text-decoration:underline}
+#app{display:none;min-height:100vh}
+#app.on{display:block}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:248px;background:var(--sidebar);color:#dbe7ec;overflow-y:auto;z-index:20}
+.side-brand{height:56px;display:flex;align-items:center;gap:10px;padding:0 18px;color:#fff;font-weight:700;font-size:16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.side-brand svg{width:24px;height:24px}
+.side-group{padding:10px 0}
+.side-group>.g-title{padding:8px 18px 6px;font-size:12px;color:#8fa9b5;letter-spacing:.05em}
+.side-item{display:flex;align-items:center;gap:10px;padding:10px 18px 10px 26px;font-size:14px;color:#c4d6de;cursor:pointer;border-left:3px solid transparent}
+.side-item svg{width:17px;height:17px;flex:none;opacity:.85}
+.side-item:hover{background:var(--sidebar-2);color:#fff}
+.side-item.active{background:var(--sidebar-2);color:#fff;border-left-color:var(--amber)}
+.side-item.locked{color:#7d929c;opacity:.55;cursor:not-allowed}
+.side-item.locked svg{opacity:.5}
+.side-item.locked:hover{background:transparent;color:#7d929c}
+.side-badge{margin-left:auto;background:var(--red);color:#fff;font-size:11px;line-height:1;border-radius:10px;padding:4px 7px;font-weight:600;flex:none}
+.lock-ico{margin-left:auto;width:14px;height:14px;opacity:.7;flex:none}
+.lock-ico svg{width:14px;height:14px}
+.topbar{position:fixed;top:0;left:248px;right:0;height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:15}
+.topbar .crumb{font-size:15px;font-weight:600}
+.topbar .right{display:flex;align-items:center;gap:16px}
+.topbar .role-tag{font-size:12px;color:var(--primary);background:var(--primary-soft);border-radius:6px;padding:3px 10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.content{margin-left:248px;padding:76px 24px 32px}
+.page-head{margin-bottom:20px}
+.page-head h2{font-size:20px}
+.cards{display:grid;gap:16px;margin-bottom:20px}
+.stat-cards{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.stat{padding:18px 20px}
+.stat .label{color:var(--ink-3);font-size:13px}
+.stat .num{font-size:26px;font-weight:700;margin:4px 0}
+.stat .trend{font-size:12px;color:var(--green)}
+.stat .trend.down{color:var(--red)}
+.stat .icon{width:40px;height:40px;border-radius:10px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;float:right}
+.stat .icon svg{width:20px;height:20px;color:var(--primary)}
+.panel{padding:20px;margin-bottom:20px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.panel-head h3{font-size:16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar input,.toolbar select{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;outline:none}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--primary)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+th{color:var(--ink-3);font-weight:600;font-size:12.5px;background:#fafcfd}
+tr:last-child td{border-bottom:none}
+td .sub{color:var(--ink-3);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:2px 9px;font-size:12px}
+.badge-green{background:#e7f3ee;color:var(--green)}
+.badge-blue{background:#e8f1fa;color:var(--blue)}
+.badge-amber{background:#faf1e2;color:var(--amber)}
+.badge-red{background:#f9ecec;color:var(--red)}
+.badge-gray{background:#eef1f3;color:var(--ink-2)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.progress{height:8px;background:#eef1f3;border-radius:6px;overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--primary);border-radius:6px}
+.link{color:var(--primary);cursor:pointer}
+.link:hover{text-decoration:underline}
+.link.danger{color:var(--red)}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.form-grid .full{grid-column:1/-1}
+.form-grid .field{margin-bottom:0}
+.upload-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.upload-row input[type=file]{flex:1;min-width:180px;font-size:13px}
+.video-player{width:100%;border-radius:10px;background:#000;max-height:360px}
+/* 通用浏览上传框 */
+.browse-box{border:1.5px dashed var(--line);border-radius:10px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color .15s,background .15s;position:relative;overflow:hidden;background:#fcfdfe}
+.browse-box:hover{border-color:var(--primary)}
+.browse-box .bb-icon{flex:none;color:var(--ink-3)}
+.browse-box .bb-icon svg{width:22px;height:22px}
+.browse-box .bb-placeholder{flex:1;color:var(--ink-3);font-size:14px;font-weight:400}
+.browse-box .bb-placeholder.dim{color:var(--ink);font-weight:700}
+.browse-box .bb-file{flex:1;font-size:14px;color:var(--ink);word-break:break-all}
+.browse-box .bb-meta{font-size:12px;color:var(--ink-3);margin-top:2px}
+.browse-box .bb-remove{flex:none;color:var(--red);cursor:pointer;font-size:13px}
+.browse-box .bb-upload{flex:none}
+@keyframes bb-flash-red{0%,100%{border-color:var(--red)}50%{border-color:var(--line)}}
+@keyframes bb-flash-light{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:inset 0 0 0 5px rgba(255,255,255,.95),0 0 12px rgba(255,255,255,.9)}}
+.browse-box.shake-red{animation:bb-flash-red .3s 2}
+.browse-box.shake-light{animation:bb-flash-light .3s 2}
+.protocol-note{background:rgba(31,105,155,.07);border:1px solid rgba(31,105,155,.2);border-left:3px solid var(--primary);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--ink-2);margin-bottom:18px;line-height:1.7}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;outline:none;resize:vertical}
+.toast{position:fixed;right:24px;top:72px;background:var(--ink);color:#fff;padding:11px 16px;border-radius:8px;font-size:13px;z-index:60;opacity:0;transform:translateY(-8px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.two-col{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:none}
+.avatar-sm{width:36px;height:36px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+.empty{padding:40px;text-align:center;color:var(--ink-3)}
+.proctor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cam{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0f1d24}
+.cam .video{height:130px;display:flex;align-items:center;justify-content:center;color:#9db8c2}
+.cam .video svg{width:34px;height:34px;opacity:.5}
+.cam .meta{display:flex;justify-content:space-between;padding:9px 12px;color:#dbe7ec;font-size:12.5px}
+.modal-mask{position:fixed;inset:0;background:rgba(16,42,54,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-mask.on{display:flex}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:560px;box-shadow:0 20px 50px rgba(0,0,0,.25);max-height:88vh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:16px}
+.modal-close{background:none;border:none;font-size:20px;color:var(--ink-3);line-height:1}
+.modal-body{padding:22px}
+.modal-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+#tpl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:1100px){.stat-cards{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}.proctor-grid{grid-template-columns:repeat(2,1fr)}#tpl-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:none}
+  .topbar{left:0}.content{margin-left:0}
+  .stat-cards,.proctor-grid,.form-grid{grid-template-columns:1fr}
+  .login-wrap{grid-template-columns:1fr}.login-brand{display:none}
+  .menu-toggle{display:inline-flex!important}
+}
+.menu-toggle{display:none;background:none;border:none;color:var(--ink)}
+/* 侧边栏折叠 / 搜索 / 分组折叠 */
+.side-collapse{margin-left:auto;background:none;border:none;color:#dbe7ec;cursor:pointer;display:inline-flex;padding:4px;border-radius:6px}
+.side-collapse:hover{background:var(--sidebar-2)}
+.side-collapse svg{width:18px;height:18px}
+.side-search{padding:10px 14px 6px}
+.side-search input{width:100%;height:36px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);border-radius:8px;padding:0 10px;color:#fff;outline:none}
+.side-search input:focus{border-color:var(--primary)}
+.g-title{display:flex;align-items:center;cursor:pointer;user-select:none;gap:6px}
+.g-title .arrow{margin-left:auto;transition:transform .15s;display:inline-flex}
+.g-title .arrow svg{width:14px;height:14px}
+.side-group.collapsed .side-items{display:none}
+.side-group.collapsed .arrow{transform:rotate(-90deg)}
+body.sidebar-collapsed .sidebar{width:64px}
+body.sidebar-collapsed .topbar{left:64px}
+body.sidebar-collapsed .content{margin-left:64px}
+body.sidebar-collapsed .brand-text,body.sidebar-collapsed .side-search{display:none}
+body.sidebar-collapsed .side-item{padding-left:0;justify-content:center}
+body.sidebar-collapsed .side-item span{display:none}
+@media(max-width:768px){body.sidebar-collapsed .topbar{left:0}body.sidebar-collapsed .content{margin-left:0}}
+</style>
+</head>
+<body>
+
+<div id="view-login">
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L2 8l10 5 10-5-10-5z" fill="#fff"/><path d="M6 10.5V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5l-6 3-6-3z" fill="rgba(255,255,255,.6)"/></svg>
+        在线学习管理系统
+      </div>
+      <h2>课程资源 · 在线学习 · 考试测评 · 成绩证书 · 家校互动 一体化平台</h2>
+      <p>分管理员端、家校端、企业端与游客四类入口，覆盖课程建设、培训报名、作业考试、成绩评估、证书颁发、家校互动与企业数据存档全流程。</p>
+      <div class="tags"><span>课程管理</span><span>作业考试</span><span>成绩证书</span><span>家校互动</span><span>系统运维</span></div>
+    </div>
+    <div class="login-form">
+      <h3>选择登录端</h3>
+      <div class="portal-pick" id="portal-pick">
+        <label class="portal-opt"><input type="radio" name="portal" value="admin" checked onchange="onPortalChange()"><span>管理员端</span></label>
+        <label class="portal-opt"><input type="radio" name="portal" value="home" onchange="onPortalChange()"><span>家校端</span></label>
+        <label class="portal-opt"><input type="radio" name="portal" value="enterprise" onchange="onPortalChange()"><span>企业端</span></label>
+        <label class="portal-opt"><input type="radio" name="portal" value="guest" onchange="onPortalChange()"><span>游客</span></label>
+      </div>
+      <div id="role-pick" style="display:none">
+        <div class="field"><label>身份选择</label>
+          <div class="portal-pick" id="role-pick-inner"></div>
+        </div>
+      </div>
+      <div id="login-fields">
+        <div class="field"><label>账号</label><input id="login-user" type="text" value="admin"></div>
+        <div class="field"><label>密码</label><input id="login-pass" type="password" value="123456"></div>
+      </div>
+      <div id="guest-portal" style="display:none">
+        <div class="field"><label>浏览板块</label>
+          <div class="portal-pick" id="guest-pick">
+            <label class="portal-opt"><input type="radio" name="guestgp" value="home" checked><span>家校端</span></label>
+            <label class="portal-opt"><input type="radio" name="guestgp" value="enterprise"><span>企业端</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="login-err" id="login-err"></div>
+      <button class="btn btn-primary" id="login-btn" onclick="doLogin()">登 录</button>
+      <div class="login-links" id="register-link" onclick="openRegister()">没有账号？点此注册</div>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L2 8l10 5 10-5-10-5z" fill="#fff"/><path d="M6 10.5V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5l-6 3-6-3z" fill="rgba(255,255,255,.6)"/></svg>
+      <span class="brand-text">在线学习管理系统</span>
+      <button class="side-collapse" onclick="toggleSidebar()" title="收起 / 展开侧边栏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="side-search"><input id="menu-search" oninput="renderSide()"></div>
+    <nav id="side-nav"></nav>
+  </aside>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="crumb" id="crumb">工作台首页</div>
+    </div>
+    <div class="right">
+      <button class="btn btn-ghost btn-sm" onclick="syncAll()" title="从后端数据库重新拉取全部数据">⟳ 同步数据</button>
+      <span class="role-tag" id="role-tag">管理员</span>
+      <div class="avatar" id="avatar">管</div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">退出登录</button>
+    </div>
+  </header>
+  <main class="content" id="content"></main>
+</div>
+
+<div class="modal-mask" id="modal-mask">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modal-title">标题</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ API 客户端 ============ */
+let sessionToken="";
+function authHeaders(extra){
+  const h=Object.assign({},extra||{});
+  if(sessionToken) h["Authorization"]="Bearer "+sessionToken;
+  return h;
+}
+async function api(method, url, body){
+  const opt={method, headers:authHeaders({"Content-Type":"application/json"})};
+  if(body!==undefined) opt.body=JSON.stringify(body);
+  const r=await fetch(url,opt);
+  const j=await r.json().catch(()=>({code:r.status,msg:"网络错误"}));
+  if(!r.ok||j.code!==0){ throw new Error(j.msg||("请求失败 "+r.status)); }
+  return j.data;
+}
+
+/* 内存镜像（来自后端 MySQL） */
+const DB={ users:[],courses:[],exams:[],answers:[],reports:[],classes:[],chats:[],messages:[],certTpl:[],certs:[],logs:[],finance:[],overview:null };
+
+/* 各数据集合对应的后端接口（前后端数据同步的来源） */
+const SOURCES={
+  users:"/api/users", courses:"/api/courses", exams:"/api/exams", answers:"/api/answers",
+  reports:"/api/reports", classes:"/api/classes", chats:"/api/chats", messages:"/api/messages",
+  certTpl:"/api/cert-tpl", certs:"/api/certs", logs:"/api/logs", finance:"/api/finance", overview:"/api/overview"
+};
+
+/* 从后端 MySQL 重新拉取指定集合并覆盖本地缓存；不传参数则全部同步 */
+async function reload(keys){
+  keys = keys || Object.keys(SOURCES);
+  const out={};
+  await Promise.all(keys.map(async k=>{ if(SOURCES[k]) out[k]=await api("GET",SOURCES[k]); }));
+  Object.assign(DB,out);
+}
+
+/* 上传视频文件，返回 {url,name,size,kind}；不走 JSON，使用 FormData */
+async function uploadVideo(file){
+  const fd=new FormData(); fd.append("file",file);
+  const r=await fetch("/api/upload/video",{method:"POST",headers:authHeaders(),body:fd});
+  const j=await r.json().catch(()=>({code:r.status,msg:"网络错误"}));
+  if(!r.ok||j.code!==0) throw new Error(j.msg||("上传失败 "+r.status));
+  return j.data;
+}
+/* 上传图片 / 文档等通用文件，返回 {url,name,size,kind} */
+async function uploadFile(file){
+  const fd=new FormData(); fd.append("file",file);
+  const r=await fetch("/api/upload/file",{method:"POST",headers:authHeaders(),body:fd});
+  const j=await r.json().catch(()=>({code:r.status,msg:"网络错误"}));
+  if(!r.ok||j.code!==0) throw new Error(j.msg||("上传失败 "+r.status));
+  return j.data;
+}
+/* 文件大小格式化 */
+function formatSize(b){ if(!b) return ""; if(b<1024) return b+"B"; if(b<1048576) return (b/1024).toFixed(1)+"KB"; return (b/1048576).toFixed(1)+"MB"; }
+/* 浏览框未选择校验：红边闪烁 2 次 + 占位字变黑体 + 白光闪烁 2 下 */
+function browseError(boxId,phId,msg){
+  const box=document.getElementById(boxId); if(!box) return;
+  box.classList.remove("shake-red","shake-light"); void box.offsetWidth;
+  box.classList.add("shake-red","shake-light");
+  const ph=document.getElementById(phId); if(ph){ ph.classList.add("dim"); ph.textContent=msg||"未选择浏览"; }
+}
+function browseClearError(boxId,phId,placeholder){
+  const box=document.getElementById(boxId); if(!box) return;
+  box.classList.remove("shake-red","shake-light");
+  const ph=document.getElementById(phId); if(ph){ ph.classList.remove("dim"); if(placeholder) ph.textContent=placeholder; }
+}
+/* 草稿暂存：把当前表单字段存入本地；下次进入对应表单时可从 localStorage 回填（回填位见各表单渲染处） */
+function saveDraft(){
+  const data={};
+  document.querySelectorAll("#content input,#content textarea,#content select").forEach((el,i)=>{ data[el.id||("f"+i)]=el.value; });
+  try{ localStorage.setItem("elms-draft",JSON.stringify(data)); toast("草稿已保存"); }
+  catch(e){ toast("草稿保存失败"); }
+}
+
+// 各端下的子身份：点选后预填对应默认账号（真实身份以后端账号角色为准）
+const SUB_ROLES={
+  home:[
+    { value:"学生", label:"我是学生", desc:"选课 · 交作业 · 看成绩", account:"stu01" },
+    { value:"教师", label:"我是老师", desc:"授课 · 批阅 · 录分发证", account:"wangh" },
+    { value:"家长", label:"我是家长", desc:"查看成绩 · 家校沟通", account:"parent01" }
+  ],
+  enterprise:[
+    { value:"企业导师", label:"我是企业导师", desc:"企业指导 · 作业存档", account:"mentor01" },
+    { value:"企业教秘", label:"我是企业教秘", desc:"企业通知 · 群聊 · 事务", account:"entsec" },
+    { value:"企业学员", label:"我是企业学员", desc:"企业学习 · 提交作业", account:"trainee01" }
+  ]
+};
+
+async function boot(){ await reload(); }
+onPortalChange();
+
+/* ============ 工具 ============ */
+function now(){ const d=new Date(); const p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+function uid(pre){ return pre+"-"+String(Date.now()).slice(-6); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800); }
+function statusBadge(s){
+  const m={"进行中":"badge-blue","已结课":"badge-green","备课中":"badge-gray","培训中":"badge-blue","报名中":"badge-amber","未开始":"badge-gray","已结束":"badge-gray","启用":"badge-green","停用":"badge-gray","已送达":"badge-green","待批改":"badge-amber","已批改":"badge-green"};
+  return `<span class="badge ${m[s]||"badge-gray"}"><span class="dot" style="background:currentColor"></span>${esc(s)}</span>`;
+}
+function grade(score){ return score>=90?"优秀":score>=80?"良好":score>=60?"合格":"不合格"; }
+function gradeBadge(g){ return `<span class="badge ${g==='优秀'?'badge-green':g==='良好'?'badge-blue':g==='合格'?'badge-amber':'badge-red'}">${g}</span>`; }
+function downloadCSV(name,rows){
+  const csv=rows.map(r=>r.map(c=>`"${String(c==null?"":c).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); URL.revokeObjectURL(a.href);
+}
+/* 导入工具：选择 CSV 文件 → 解析 → 回调（表头同导出文件） */
+function pickCSV(done){
+  const input=document.createElement("input");
+  input.type="file"; input.accept=".csv,text/csv";
+  input.onchange=()=>{
+    const f=input.files&&input.files[0]; if(!f) return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{ done(parseCSV(String(reader.result||"")),f.name); }
+      catch(e){ toast("CSV 解析失败："+e.message); }
+    };
+    reader.readAsText(f,"UTF-8");
+  };
+  input.click();
+}
+/* CSV 解析：支持双引号包裹、嵌套引号、逗号与换行 */
+function parseCSV(text){
+  const t=String(text||"").replace(/^\uFEFF/,"");
+  const rows=[]; let row=[],cell="",quoted=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(quoted){
+      if(c==='"'){ if(t[i+1]==='"'){ cell+='"'; i++; } else quoted=false; }
+      else cell+=c;
+    }else if(c==='"') quoted=true;
+    else if(c===","){ row.push(cell); cell=""; }
+    else if(c==="\n"){ row.push(cell); rows.push(row); row=[]; cell=""; }
+    else if(c!=="\r") cell+=c;
+  }
+  if(cell!==""||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(x=>String(x).trim()!==""));
+}
+/* 首行作为表头，后续行转为对象 */
+function csvObjects(rows){
+  if(!rows.length) return [];
+  const head=rows[0].map(h=>String(h).trim());
+  return rows.slice(1).map(r=>{ const o={}; head.forEach((h,i)=>{ if(h) o[h]=String(r[i]==null?"":r[i]).trim(); }); return o; });
+}
+/* 按表头别名取值（兼容中英文表头） */
+function csvVal(o,keys){
+  for(const k of keys){ if(o[k]!=null&&o[k]!=="") return o[k]; }
+  return "";
+}
+/* 导入结果统一提示；after 用于刷新页面 */
+function importDone(label,okN,failN,after){
+  toast(label+"导入完成：成功 "+okN+" 条"+(failN?"，失败 "+failN+" 条（重复或数据无效）":""));
+  if(after) after();
+}
+/* 作业作品播放：按扩展名区分音频 / 视频 */
+function isAudioUrl(u){ return /\.(mp3|wav|m4a|aac)(\?|$)/i.test(u||""); }
+function isImageUrl(u){ return /\.(jpe?g|png|gif|webp|bmp)(\?|$)/i.test(u||""); }
+function isVideoUrl(u){ return /\.(mp4|mov|webm|m4v|avi|mkv)(\?|$)/i.test(u||""); }
+function mediaPlayer(url){
+  if(!url) return "";
+  if(isAudioUrl(url)) return `<audio controls src="${esc(url)}" style="width:100%;margin-top:4px"></audio>`;
+  if(isImageUrl(url)) return `<img src="${esc(url)}" alt="作业图片" style="max-width:100%;border-radius:10px;margin-top:4px">`;
+  if(isVideoUrl(url)) return `<video controls src="${esc(url)}" class="video-player"></video>`;
+  return `<div class="sub">该附件为文档类文件，请使用下方链接下载查看</div>`;
+}
+
+/* ============ 端（Portal）与角色权限映射 ============
+ * admin 管理员端：管理员；home 家校端：教师/教秘/学生/家长；
+ * enterprise 企业端：企业导师/企业教秘/企业学员；guest 游客：只读。
+ * 各身份可见的菜单 key（与下方 MENU 的 key 对应）。
+ */
+const PORTAL_MENUS={
+  admin:["dashboard","account","report-ops","finance","security"],
+  home:{
+    "教师":["dashboard","course","report","parent","message","grading","score","cert-issue","exam-list","exam-publish","answer-list","answer-detail","class-list","progress","live","products"],
+    "教秘":["dashboard","course","report","parent","message","grading","score","cert-template","cert-issue","exam-list","exam-publish","answer-list","answer-detail","class-list","class-new","progress","live","products"],
+    "学生":["dashboard","message","report","answer-submit","answer-list","answer-detail","score","progress","class-list","live","products"],
+    "家长":["dashboard","parent","message","report","score"]
+  },
+  // 企业端与家校端同构：企业导师 = 教师（另加企业存档），企业学员 = 学生
+  enterprise:{
+    "企业导师":["dashboard","course","report","parent","message","grading","score","cert-issue","exam-list","exam-publish","answer-list","answer-detail","class-list","progress","ent-archive","live","products"],
+    "企业教秘":["dashboard","course","report","parent","message","grading","score","cert-template","cert-issue","exam-list","exam-publish","answer-list","answer-detail","class-list","class-new","progress","live","products"],
+    "企业学员":["dashboard","message","report","answer-submit","answer-list","answer-detail","score","progress","class-list","live","products"]
+  }
+};
+// 具备写操作（新建/编辑/删除/批改/颁发/推送）的角色；其余身份只读
+const WRITE_ROLES=["管理员","教师","教秘","企业导师","企业教秘"];
+function canWrite(){ return currentUser && WRITE_ROLES.includes(currentUser.role); }
+// 是否为游客身份
+function isGuest(){ return currentUser && currentUser.portal==="guest"; }
+/* 游客受限引导：同一环节只弹一次注册/登录大窗，再次进入仅轻提示，避免反复打扰 */
+const guestPrompted={};
+function guestGuard(key, actionLabel){
+  if(!isGuest()) return true;
+  const label=actionLabel||"该功能";
+  if(!guestPrompted[key]){
+    guestPrompted[key]=true;
+    openRegisterPrompt(label);
+  }else{
+    toast(label+"需要登录后使用");
+  }
+  return false;
+}
+// 游客受限环节引导弹窗
+function openRegisterPrompt(label){
+  openModal("登录 / 注册后使用",`
+    <div style="padding:6px 2px;line-height:1.7;color:var(--ink-2)">
+      <p>「${esc(label)}」属于登录后可用的深入功能。你可以先以游客身份继续浏览公开课程，注册 / 登录后即可提交作业、查看成绩并参与互动。</p>
+    </div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">暂不</button>
+     <button class="btn btn-ghost" onclick="closeModal();doLogout()">去登录</button>
+     <button class="btn btn-primary" onclick="closeModal();openRegister()">去注册</button>`);
+}
+// 数组并集去重
+function unionMenus(arrs){ return [...new Set((arrs||[]).flat())]; }
+// 游客在所选浏览端下可公开浏览的菜单（受限项仍以灰色锁定展示）
+function guestMenus(gp){
+  if(gp==="admin") return PORTAL_MENUS.admin.slice();
+  if(gp==="enterprise") return unionMenus(Object.values(PORTAL_MENUS.enterprise));
+  return unionMenus(Object.values(PORTAL_MENUS.home));
+}
+// 当前身份所在门户的全部菜单 key（用于限定灰色锁定项的展示范围，其他门户板块不渲染）
+function portalScopeMenus(){
+  if(!currentUser) return [];
+  const p=currentUser.portal;
+  if(p==="guest"){
+    const gp=currentUser.guestPortal;
+    if(gp==="admin") return PORTAL_MENUS.admin.slice();
+    if(gp==="enterprise") return unionMenus(Object.values(PORTAL_MENUS.enterprise));
+    return unionMenus(Object.values(PORTAL_MENUS.home));
+  }
+  if(p==="admin") return PORTAL_MENUS.admin.slice();
+  const map=PORTAL_MENUS[p];
+  return map?unionMenus(Object.values(map)):[];
+}
+// 当前身份可见的菜单 key 列表
+function visibleMenus(){
+  if(!currentUser) return [];
+  const p=currentUser.portal, role=currentUser.role;
+  if(p==="guest") return guestMenus(currentUser.guestPortal);
+  if(p==="admin") return PORTAL_MENUS.admin;
+  const map=PORTAL_MENUS[p];
+  return (map&&map[role])||[];
+}
+
+/* ============ 菜单 / 图标 ============ */
+const MENU=[
+  {key:"dashboard",title:"工作台首页",icon:"home"},
+  {key:"course",title:"课程管理",icon:"book"},
+  {group:"数据统计与互动协作",items:[{key:"report",title:"学习报告",icon:"chart"},{key:"parent",title:"沟通协作",icon:"chat"},{key:"message",title:"公告通知",icon:"bell"},{key:"live",title:"直播课堂",icon:"cam"},{key:"products",title:"课程商城",icon:"money"}]},
+  {group:"成绩评估与证书",items:[{key:"grading",title:"作业批改",icon:"pen"},{key:"score",title:"成绩管理",icon:"grade"},{key:"cert-template",title:"证书模板",icon:"tpl"},{key:"cert-issue",title:"颁发证书",icon:"cert"}]},
+  {group:"作业测试与考试",items:[{key:"exam-list",title:"作业考试列表",icon:"list"},{key:"exam-publish",title:"发布作业考试",icon:"plus"},{key:"answer-submit",title:"提交作业",icon:"file"},{key:"answer-list",title:"答卷列表",icon:"file"},{key:"answer-detail",title:"答卷详情",icon:"detail"},{key:"proctor",title:"线上监考台",icon:"cam"}]},
+  {group:"在线学习与培训",items:[{key:"class-list",title:"培训班列表",icon:"group"},{key:"class-new",title:"新建培训班",icon:"plus"},{key:"progress",title:"学习进度追踪",icon:"track"},{key:"ent-archive",title:"企业存档",icon:"archive"}]},
+  {group:"系统运维",items:[{key:"account",title:"账号权限",icon:"user"},{key:"report-ops",title:"运营报表",icon:"chart"},{key:"finance",title:"财务报表",icon:"money"},{key:"security",title:"安全监控",icon:"shield"}]}
+];
+const ICONS={
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21a2 2 0 004 0"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+  grade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.1l1-5.8L3.5 9.2l5.9-.9L12 3z"/></svg>',
+  tpl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
+  cert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>',
+  detail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-3v10l-7-3"/></svg>',
+  group:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 5a3.5 3.5 0 010 6M17.5 14.5a6.5 6.5 0 014 5.5"/></svg>',
+  track:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+  money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>',
+  archive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>'
+};
+
+const VIEWS={};
+function reg(key,title,render){ VIEWS[key]={title,render}; }
+let currentUser=null, currentKey="dashboard";
+
+function renderSide(){
+  const allow=visibleMenus();
+  const scope=portalScopeMenus();
+  const showLocked=isGuest(); // 游客可见灰色锁定的受限模块，点击引导登录/注册
+  const kw=(document.getElementById("menu-search")?.value||"").trim().toLowerCase();
+  const hit=it=>!kw||it.title.toLowerCase().includes(kw);
+  let html="";
+  MENU.forEach(m=>{
+    if(m.group){
+      const items=m.items.filter(x=>allow.includes(x.key)||(showLocked&&scope.includes(x.key))).filter(hit);
+      if(!items.length) return;
+      html+=`<div class="side-group"><div class="g-title" onclick="toggleGroup(this)"><span>${m.group}</span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="side-items">`;
+      items.forEach(x=>{html+=sideItem(x, !allow.includes(x.key)&&showLocked);});
+      html+=`</div></div>`;
+    } else {
+      const on=allow.includes(m.key);
+      if(!hit(m)) return;
+      if(on||(showLocked&&scope.includes(m.key))) html+=`<div class="side-group">${sideItem(m, !on&&showLocked)}</div>`;
+    }
+  });
+  document.getElementById("side-nav").innerHTML=html;
+}
+// 折叠 / 展开整个侧边栏
+function toggleSidebar(){ document.body.classList.toggle("sidebar-collapsed"); }
+// 折叠 / 展开某个分组的子目录
+function toggleGroup(titleEl){ titleEl.closest(".side-group").classList.toggle("collapsed"); }
+function sideItem(it, locked){
+  const cls=locked?"side-item locked":"side-item";
+  const lock=locked?`<span class="lock-ico">${ICONS.lock||""}</span>`:"";
+  // 作业批改菜单显示待批改数量，教师随时知道还剩多少份
+  const pend=!locked&&it.key==="grading"?DB.answers.filter(a=>a.status==="待批改").length:0;
+  const badge=pend?`<span class="side-badge">${pend}</span>`:"";
+  return `<div class="${cls}" data-key="${it.key}" onclick="nav('${it.key}')">${ICONS[it.icon]||""}<span>${it.title}</span>${badge}${lock}</div>`;
+}
+// 批改 / 提交后只更新侧边栏待批数字，不重建整个菜单（保留分组折叠状态）
+function refreshGradeBadge(){
+  const el=document.querySelector('.side-item[data-key="grading"]');
+  if(!el) return;
+  let b=el.querySelector(".side-badge");
+  const n=DB.answers.filter(a=>a.status==="待批改").length;
+  if(!n){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement("span"); b.className="side-badge"; el.appendChild(b); }
+  b.textContent=n;
+}
+
+function nav(key){
+  if(!VIEWS[key]){ toast("该模块暂无内容"); return; }
+  if(isGuest() && !visibleMenus().includes(key)){ guestGuard(key, VIEWS[key].title); return; }
+  // 非游客身份统一校验菜单可见性：手动改 URL hash 也不能进入非本人菜单（此前 hashchange 可绕过侧边栏过滤）
+  if(!isGuest() && !visibleMenus().includes(key)){ toast("当前身份无权访问该模块"); key="dashboard"; }
+  currentKey=key;
+  document.getElementById("crumb").textContent=VIEWS[key].title;
+  document.querySelectorAll(".side-item").forEach(el=>el.classList.toggle("active",el.dataset.key===key));
+  document.getElementById("content").innerHTML=VIEWS[key].render();
+  document.getElementById("sidebar").classList.remove("open");
+  if(location.hash!=="#"+key) history.replaceState(null,"","#"+key);
+  stopPcLiveTimers();
+  if(key==="live"){ pcRenderLive._joined=false; setTimeout(pcRenderLive,0); pcLivePoll=setInterval(pcRenderLive,canWrite()?3000:1500); }
+  else if(key==="products"){ setTimeout(pcRenderProducts,0); }
+  else if(key==="class-list" && !canWrite()){ setTimeout(pcRenderMyClass,0); }
+  refreshGradeBadge();
+}
+
+let modalCloseHook=null; // 弹窗关闭拦截：批改流水线用它提醒漏批
+function openModal(title,bodyHTML,footHTML,hook){
+  modalCloseHook=hook||null;
+  document.getElementById("modal-title").textContent=title;
+  document.getElementById("modal-body").innerHTML=bodyHTML;
+  document.getElementById("modal-foot").innerHTML=footHTML||"";
+  document.getElementById("modal-mask").classList.add("on");
+}
+// force=true 跳过关弹拦截（流水线正常走完时使用）
+function closeModal(force){
+  if(!force&&modalCloseHook&&modalCloseHook()===false) return;
+  modalCloseHook=null;
+  document.getElementById("modal-mask").classList.remove("on");
+}
+document.getElementById("modal-mask").addEventListener("click",e=>{ if(e.target.id==="modal-mask") closeModal(); });
+
+function getSelectedPortal(){ const el=document.querySelector('input[name="portal"]:checked'); return el?el.value:"admin"; }
+function getSelectedSubRole(){ const el=document.querySelector('input[name="subrole"]:checked'); return el?el.value:""; }
+function fillAccount(account){
+  document.getElementById("login-user").value=account||"";
+  document.getElementById("login-pass").value="123456";
+}
+function renderSubPick(portal){
+  const inner=document.getElementById("role-pick-inner");
+  const opts=SUB_ROLES[portal]||[];
+  inner.innerHTML=opts.map((s,i)=>`
+    <label class="portal-opt"><input type="radio" name="subrole" value="${s.value}" ${i===0?"checked":""} onchange="onSubRoleChange()"><span>${s.label}</span></label>
+  `).join("");
+  if(opts.length){ fillAccount(opts[0].account); }
+}
+function onSubRoleChange(){
+  const portal=getSelectedPortal();
+  const opts=SUB_ROLES[portal]||[];
+  const val=getSelectedSubRole();
+  const hit=opts.find(o=>o.value===val);
+  if(hit) fillAccount(hit.account);
+}
+function onPortalChange(){
+  const portal=getSelectedPortal();
+  const isGuest=portal==="guest";
+  document.getElementById("login-fields").style.display=isGuest?"none":"";
+  document.getElementById("guest-portal").style.display=isGuest?"":"none";
+  document.getElementById("login-btn").textContent=isGuest?"进入访客模式":"登 录";
+  const showRole=["home","enterprise"].includes(portal);
+  document.getElementById("role-pick").style.display=showRole?"":"none";
+  if(showRole){ renderSubPick(portal); }
+  else if(portal==="admin"){ fillAccount("admin"); }
+}
+async function doLogin(){
+  const portal=getSelectedPortal();
+  const err=document.getElementById("login-err");
+  err.textContent="";
+  try{
+    let payload={portal};
+    if(portal!=="guest"){
+      const u=document.getElementById("login-user").value.trim();
+      const p=document.getElementById("login-pass").value.trim();
+      if(!u||!p){ err.textContent="请填写账号与密码"; return; }
+      payload={account:u,pass:p,portal,subRole:getSelectedSubRole()};
+    }else{
+      const gp=document.querySelector('input[name="guestgp"]:checked');
+      payload.guestPortal=gp?gp.value:"home";
+    }
+    const user=await api("POST","/api/login",payload);
+    currentUser=user;
+    sessionToken=user.token||"";
+    for(const k in guestPrompted) delete guestPrompted[k];
+    document.getElementById("role-tag").textContent=user.role;
+    document.getElementById("avatar").textContent=(user.name||"访").charAt(0);
+    await boot();
+    document.getElementById("view-login").style.display="none";
+    document.getElementById("app").classList.add("on");
+    renderSide();
+    if(user.warning) toast(user.warning);
+    const h=location.hash.replace("#","");
+    nav(VIEWS[h]&&visibleMenus().includes(h)?h:"dashboard");
+  }catch(e){ err.textContent=e.message; }
+}
+async function doLogout(){
+  try{ if(sessionToken) await api("POST","/api/logout"); }catch(e){}
+  currentUser=null; sessionToken="";
+  document.getElementById("app").classList.remove("on");
+  document.getElementById("view-login").style.display="flex";
+  // 重置登录页端选择
+  const admin=document.querySelector('input[name="portal"][value="admin"]'); if(admin) admin.checked=true;
+  onPortalChange();
+}
+/* ============ 企业端注册（验证码占位） ============ */
+const ROLE_PORTAL_MAP={
+  "管理员":"admin",
+  "教师":"home","教秘":"home","学生":"home","家长":"home",
+  "企业导师":"enterprise","企业教秘":"enterprise","企业学员":"enterprise"
+};
+function openRegister(){
+  const body=`
+  <div class="form-grid">
+    <div class="field"><label>账号</label><input id="rg-account"></div>
+    <div class="field"><label>姓名</label><input id="rg-name"></div>
+    <div class="field"><label>密码</label><input id="rg-pass" type="password"></div>
+    <div class="field"><label>注册角色</label><select id="rg-role" onchange="onRegisterRoleChange()">
+      <option value="企业学员">企业学员</option>
+      <option value="企业导师">企业导师</option>
+      <option value="企业教秘">企业教秘</option>
+      <option value="教师">教师</option>
+      <option value="教秘">教学秘书</option>
+      <option value="学生">学生</option>
+      <option value="家长">家长</option>
+      <option value="管理员">管理员</option>
+    </select></div>
+    <div class="field" id="rg-invite-wrap" style="display:none"><label>身份识别码</label><input id="rg-invite"></div>
+    <div class="field"><label>手机 / 邮箱（接收验证码）</label><input id="rg-contact"></div>
+    <div class="field"><label>验证码</label>
+      <div style="display:flex;gap:8px">
+        <input id="rg-code" style="flex:1">
+        <button class="btn btn-ghost btn-sm" onclick="sendCode()">获取验证码</button>
+      </div>
+    </div>
+  </div>
+  <div class="login-err" id="rg-err"></div>`;
+  const foot=`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" style="width:auto" onclick="submitRegister()">提交注册</button>`;
+  openModal("注册账号",body,foot);
+}
+// 角色切换：仅管理员显示身份识别码字段
+function onRegisterRoleChange(){
+  const role=document.getElementById("rg-role").value;
+  document.getElementById("rg-invite-wrap").style.display=role==="管理员"?"":"none";
+}
+async function sendCode(){
+  const contact=document.getElementById("rg-contact").value.trim();
+  if(!contact){ toast("请先填写手机 / 邮箱"); return; }
+  try{
+    await api("POST","/api/auth/send-code",{contact});
+    toast("验证码已发送，请注意查收");
+  }catch(e){ toast(e.message); }
+}
+async function submitRegister(){
+  const b={
+    account:document.getElementById("rg-account").value.trim(),
+    name:document.getElementById("rg-name").value.trim(),
+    pass:document.getElementById("rg-pass").value.trim(),
+    role:document.getElementById("rg-role").value,
+    inviteCode:document.getElementById("rg-invite")?document.getElementById("rg-invite").value.trim():"",
+    contact:document.getElementById("rg-contact").value.trim(),
+    code:document.getElementById("rg-code").value.trim()
+  };
+  const err=document.getElementById("rg-err"); err.textContent="";
+  if(!b.account||!b.pass||!b.name){ err.textContent="请填写账号、密码与姓名"; return; }
+  if(b.role==="管理员"&&!b.inviteCode){ err.textContent="请填写管理员身份识别码"; return; }
+  if(!b.contact){ err.textContent="请填写手机 / 邮箱"; return; }
+  if(!b.code){ err.textContent="请填写验证码"; return; }
+  try{
+    await api("POST","/api/auth/register",b);
+    closeModal();
+    toast("注册成功，可使用新账号登录");
+    // 回填账号，并按角色归属端切换登录端
+    document.getElementById("login-user").value=b.account;
+    const portal=ROLE_PORTAL_MAP[b.role]||"home";
+    const radio=document.querySelector(`input[name="portal"][value="${portal}"]`);
+    if(radio) radio.checked=true;
+    onPortalChange();
+  }catch(e){ err.textContent=e.message; }
+}
+/* 一键同步：从后端数据库重新拉取全部数据并刷新当前页面 */
+async function syncAll(){
+  try{ await reload(); toast("已与数据库同步"); if(currentKey) nav(currentKey); }
+  catch(e){ toast(e.message); }
+}
+/* ============ 工作台 ============ */
+reg("dashboard","工作台首页",()=>{
+  const ov=DB.overview||{openCourses:DB.courses.length,totalCourses:DB.courses.length,students:0,pending:0,certCount:DB.certs.length};
+  const pending=DB.answers.filter(a=>a.status==="待批改").length;
+  return `
+  <div class="page-head"><h2>工作台首页</h2></div>
+  <div class="cards stat-cards">
+    <div class="card stat"><div class="icon">${ICONS.book}</div><div class="label">在办课程</div><div class="num">${ov.openCourses}</div><div class="trend">共 ${ov.totalCourses} 门</div></div>
+    ${isGuest()?"":`<div class="card stat"><div class="icon">${ICONS.group}</div><div class="label">在读学员</div><div class="num">${ov.students}</div><div class="trend">按课程人次统计</div></div>`}
+    <div class="card stat"><div class="icon">${ICONS.file}</div><div class="label">待批改答卷</div><div class="num">${pending}</div><div class="trend down">需当日处理</div></div>
+    <div class="card stat"><div class="icon">${ICONS.cert}</div><div class="label">已颁证书</div><div class="num">${ov.certCount}</div><div class="trend">累计张数</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card panel">
+      <div class="panel-head"><h3>近期课程</h3><span class="link" onclick="nav('course')">全部课程</span></div>
+      <table><colgroup><col style="width:34%"><col style="width:22%"><col style="width:18%"><col style="width:26%"></colgroup>
+      <thead><tr><th>课程名称</th><th>授课教师</th>${isGuest()?"":`<th>学员数</th>`}<th>状态</th></tr></thead>
+      <tbody>${DB.courses.slice(0,4).map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.teacher)}</td>${isGuest()?"":`<td>${c.students}</td>`}<td>${statusBadge(c.status)}</td></tr>`).join("")}</tbody></table>
+    </div>
+    ${isGuest()?"":`<div class="card panel">
+      <div class="panel-head"><h3>待办事项</h3></div>
+      <div class="list-row"><div class="avatar-sm">批</div><div style="flex:1"><div>批改待提交答卷</div><div class="sub">${pending} 份待批改</div></div><span class="badge badge-amber">待处理</span></div>
+      <div class="list-row"><div class="avatar-sm">证</div><div style="flex:1"><div>审核本期结业证书</div></div><span class="badge badge-blue">进行中</span></div>
+      <div class="list-row"><div class="avatar-sm">考</div><div style="flex:1"><div>安排待开始考试</div><div class="sub">${DB.exams.filter(e=>e.status==="未开始").length} 场未开始</div></div><span class="badge badge-gray">未开始</span></div>
+    </div>`}
+  </div>`;
+});
+
+/* ============ 课程管理 ============ */
+let courseFilter={kw:"",status:"全部"};
+let courseVideo={url:"",name:""};
+reg("course","课程管理",()=>{
+  const list=DB.courses.filter(c=>(!courseFilter.kw||c.name.includes(courseFilter.kw)||c.id.includes(courseFilter.kw))&&(courseFilter.status==="全部"||c.status===courseFilter.status));
+  return `
+  <div class="page-head"><h2>课程管理</h2></div>
+  <div class="card panel">
+    <div class="panel-head">
+      <div class="toolbar">
+        <input value="${esc(courseFilter.kw)}" oninput="courseFilter.kw=this.value;nav('course')">
+        <select onchange="courseFilter.status=this.value;nav('course')"><option ${courseFilter.status==="全部"?"selected":""}>全部状态</option><option ${courseFilter.status==="进行中"?"selected":""}>进行中</option><option ${courseFilter.status==="已结课"?"selected":""}>已结课</option><option ${courseFilter.status==="备课中"?"selected":""}>备课中</option></select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-ghost btn-sm" onclick="exportCourses()">导出 CSV</button>
+        ${canWrite()?`<button class="btn btn-ghost btn-sm" onclick="importCourses()">导入 CSV</button><button class="btn btn-primary btn-sm" onclick="courseForm()">+ 新建课程</button>`:""}
+      </div>
+    </div>
+    <table><colgroup><col style="width:12%"><col style="width:32%"><col style="width:16%"><col style="width:14%"><col style="width:12%"><col style="width:14%"></colgroup>
+    <thead><tr><th>编号</th><th>课程名称</th><th>授课教师</th>${isGuest()?"":`<th>学员数</th>`}<th>课时</th><th>操作</th></tr></thead>
+    <tbody>${list.length?list.map(courseRow).join(""):`<tr><td colspan="6" class="empty">无匹配课程</td></tr>`}</tbody></table>
+  </div>`;
+});
+function courseRow(c){
+  const videoTag=c.video_url?` · <span class="link" onclick="openCourseVideo('${c.id}')">▶ 课件视频</span>`:"";
+  return `<tr><td>${c.id}</td><td><div>${esc(c.name)}</div><div class="sub">${statusBadge(c.status)}${videoTag}</div></td><td>${esc(c.teacher)}</td>${isGuest()?"":`<td>${c.students}</td>`}<td>${c.lessons}</td>
+  <td>${c.video_url?`<span class="link" onclick="openCourseVideo('${c.id}')">播放</span>`:""} ${canWrite()?`${c.video_url?" · ":""}<span class="link" onclick="courseForm('${c.id}')">编辑</span> · <span class="link danger" onclick="delCourse('${c.id}')">删除</span>`:""}</td></tr>`;
+}
+function courseForm(id){
+  const c=id?DB.courses.find(x=>x.id===id):{name:"",teacher:"",students:0,lessons:0,status:"备课中",video_url:"",video_name:""};
+  courseVideo={url:c.video_url||"",name:c.video_name||""};
+  openModal(id?"编辑课程":"新建课程",`
+    <div class="form-grid">
+      <div class="field full"><label>课程名称</label><input id="f-name" value="${esc(c.name)}"></div>
+      <div class="field"><label>授课教师</label><input id="f-teacher" value="${esc(c.teacher)}"></div>
+      <div class="field"><label>状态</label><select id="f-status"><option ${c.status==="进行中"?"selected":""}>进行中</option><option ${c.status==="已结课"?"selected":""}>已结课</option><option ${c.status==="备课中"?"selected":""}>备课中</option></select></div>
+      <div class="field"><label>学员数</label><input type="number" id="f-students" value="${c.students}"></div>
+      <div class="field"><label>课时数</label><input type="number" id="f-lessons" value="${c.lessons}"></div>
+      <div class="field full">
+        <label>课程课件视频</label>
+        <input type="file" id="f-video" accept="video/*" hidden>
+        <div class="browse-box" id="course-box" onclick="pickCourseVideo()">
+          <div class="bb-icon">${ICONS.file}</div>
+          <div class="bb-placeholder" id="course-box-ph"></div>
+          <button type="button" class="btn btn-ghost btn-sm bb-upload">浏览</button>
+        </div>
+        <div id="f-video-info" class="sub" style="margin-top:6px">${courseVideo.url?`当前：${esc(courseVideo.name)} <span class="link danger" onclick="clearCourseVideo()">移除</span>`:""}</div>
+      </div>
+    </div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveCourse('${id||""}')">保存</button>`);
+  renderCourseBrowse();
+}
+function renderCourseBrowse(){
+  const box=document.getElementById("course-box"); if(!box) return;
+  const ph="";
+  if(courseVideo.url){
+    box.innerHTML=`<div class="bb-icon">${ICONS.file}</div><div style="flex:1"><div class="bb-file">${esc(courseVideo.name)}</div><div class="bb-meta">${formatSize(courseVideo.size)} · 视频</div></div><span class="bb-remove" onclick="clearCourseVideo()">移除</span>`;
+  }else{
+    box.innerHTML=`<div class="bb-icon">${ICONS.file}</div><div class="bb-placeholder" id="course-box-ph">${ph}</div><button type="button" class="btn btn-ghost btn-sm bb-upload">浏览</button>`;
+  }
+}
+async function pickCourseVideo(){
+  const input=document.getElementById("f-video");
+  input.click();
+  input.onchange=async()=>{
+    const f=input.files&&input.files[0]; if(!f) return;
+    if(f.size>200*1024*1024){ toast("视频大小不能超过 200MB"); input.value=""; return; }
+    const box=document.getElementById("course-box");
+    const btn=box.querySelector(".bb-upload"); if(btn){btn.disabled=true;btn.textContent="上传中…";}
+    try{
+      const res=await uploadVideo(f);
+      courseVideo={url:res.url,name:res.name,size:res.size};
+      renderCourseBrowse();
+      toast("视频已上传，保存课程后生效");
+    }catch(e){ toast(e.message); input.value=""; }
+    finally{ if(btn){btn.disabled=false;btn.textContent="浏览";} }
+  };
+}
+function clearCourseVideo(){
+  courseVideo={url:"",name:"",size:0};
+  const input=document.getElementById("f-video"); if(input) input.value="";
+  renderCourseBrowse();
+}
+function openCourseVideo(id){
+  const c=DB.courses.find(x=>x.id===id); if(!c||!c.video_url){ toast("该课程暂无视频"); return; }
+  openModal("课件视频 · "+c.name,`
+    <video controls src="${esc(c.video_url)}" class="video-player"></video>
+    <div class="sub" style="margin-top:8px">${esc(c.video_name||"")}</div>`);
+}
+/* 企业存档通用媒体回放（录播视频 / 音频作品） */
+function openArchiveVideo(url,name){
+  if(!url){ toast("暂无录播文件"); return; }
+  openModal("作品回放 · "+(name||""),`
+    ${mediaPlayer(url)}
+    <div class="sub" style="margin-top:8px">${esc(name||"")}</div>`);
+}
+async function saveCourse(id){
+  if(!guestGuard("course-save","保存课程")) return;
+  const name=document.getElementById("f-name").value.trim();
+  const teacher=document.getElementById("f-teacher").value.trim();
+  if(!name){ toast("请填写课程名称"); return; }
+  const data={name,teacher:teacher||"待定",status:document.getElementById("f-status").value,
+    students:Math.max(0,parseInt(document.getElementById("f-students").value)||0),
+    lessons:Math.max(0,parseInt(document.getElementById("f-lessons").value)||0),
+    video_url:courseVideo.url,video_name:courseVideo.name};
+  try{
+    if(id) await api("PUT","/api/courses/"+id,data);
+    else await api("POST","/api/courses",data);
+    await reload(["courses","overview"]);
+    closeModal(); toast("课程已保存"); nav("course");
+  }catch(e){ toast(e.message); }
+}
+async function delCourse(id){
+  if(!guestGuard("course-del","删除课程")) return;
+  if(!confirm("确认删除该课程？"))return;
+  try{ await api("DELETE","/api/courses/"+id); await reload(["courses","overview"]); toast("课程已删除"); nav("course"); }catch(e){ toast(e.message); }
+}
+/* 课程导入导出：表头 → 课程名称、授课教师、学员数、课时、状态 */
+function exportCourses(){
+  downloadCSV("课程目录.csv",[["课程编号","课程名称","授课教师","学员数","课时","状态"],...DB.courses.map(c=>[c.id,c.name,c.teacher,c.students,c.lessons,c.status])]);
+  toast("课程目录已导出");
+}
+function importCourses(){
+  if(!guestGuard("course-import","导入课程")) return;
+  pickCSV(async rows=>{
+    const list=csvObjects(rows);
+    if(!list.length){ toast("CSV 中没有数据行"); return; }
+    let ok=0,fail=0;
+    for(const o of list){
+      const name=csvVal(o,["课程名称","名称","name"]);
+      if(!name){ fail++; continue; }
+      try{
+        await api("POST","/api/courses",{name,teacher:csvVal(o,["授课教师","教师","teacher"])||"待定",
+          students:parseInt(csvVal(o,["学员数","students"]))||0,
+          lessons:parseInt(csvVal(o,["课时","课时数","lessons"]))||0,
+          status:csvVal(o,["状态","status"])||"备课中"});
+        ok++;
+      }catch(e){ fail++; }
+    }
+    await reload(["courses","overview"]);
+    importDone("课程",ok,fail,()=>nav("course"));
+  });
+}
+
+/* ============ 学习报告 ============ */
+let reportFilter={kw:"",course:"全部"};
+reg("report","学习报告",()=>{
+  const list=DB.reports.filter(r=>(!reportFilter.kw||r.student.includes(reportFilter.kw))&&(reportFilter.course==="全部"||r.course===reportFilter.course));
+  const courses=[...new Set(DB.reports.map(r=>r.course))];
+  return `
+  <div class="page-head"><h2>学习报告</h2></div>
+  <div class="card panel">
+    <div class="panel-head">
+      <div class="toolbar">
+        <input value="${esc(reportFilter.kw)}" oninput="reportFilter.kw=this.value;nav('report')">
+        <select onchange="reportFilter.course=this.value;nav('report')"><option>全部课程</option>${courses.map(c=>`<option ${reportFilter.course===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="exportReports()">导出报告 CSV</button>
+    </div>
+    <table><colgroup><col style="width:22%"><col style="width:24%"><col style="width:20%"><col style="width:20%"><col style="width:14%"></colgroup>
+    <thead><tr><th>学员</th><th>课程</th><th>学习进度</th><th>作业完成 / 均分</th><th>学情</th></tr></thead>
+    <tbody>${list.length?list.map(r=>`<tr>
+      <td>${esc(r.student)}</td><td>${esc(r.course)}</td>
+      <td><div style="display:flex;align-items:center;gap:10px"><div class="progress" style="flex:1"><i style="width:${r.progress}%"></i></div><span class="sub">${r.progress}%</span></div></td>
+      <td>${r.done} 份 · 均分 ${r.avg}</td>
+      <td>${r.progress>=85?'<span class="badge badge-green">优良</span>':r.progress>=60?'<span class="badge badge-amber">跟进</span>':'<span class="badge badge-red">预警</span>'}</td>
+    </tr>`).join(""):`<tr><td colspan="5" class="empty">无匹配报告</td></tr>`}</tbody></table>
+  </div>`;
+});
+function exportReports(){
+  const list=DB.reports.filter(r=>(!reportFilter.kw||r.student.includes(reportFilter.kw))&&(reportFilter.course==="全部"||r.course===reportFilter.course));
+  downloadCSV("学习报告.csv",[["学员","课程","进度%","作业完成","均分"],...list.map(r=>[r.student,r.course,r.progress,r.done,r.avg])]);
+  toast("报告已导出");
+}
+
+/* ============ 沟通协作（单聊 + 群聊，家校端 / 企业端通用） ============ */
+let chatIdx=0;
+function chatMembers(c){ return c&&c.members?c.members.split(",").filter(Boolean):[]; }
+reg("parent","沟通协作",()=>{
+  if(chatIdx>=DB.chats.length) chatIdx=0;
+  const cur=DB.chats[chatIdx];
+  const listHTML=DB.chats.map((c,i)=>`<div class="list-row" style="cursor:pointer" onclick="chatIdx=${i};nav('parent')">
+      <div class="avatar-sm">${esc(c.name.charAt(3)||c.name.charAt(0))}</div>
+      <div style="flex:1;min-width:0"><div style="font-weight:600">${esc(c.name)}${c.kind==="群聊"?' <span class="badge badge-blue">群聊</span>':""}<span class="sub" style="font-weight:400"> · ${esc(c.bind)}</span></div><div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.last)}</div></div>
+      ${c.unread?`<span class="badge badge-red">${c.unread}</span>`:""}
+    </div>`).join("")||`<div class="empty">暂无会话</div>`;
+  const members=cur&&cur.kind==="群聊"?chatMembers(cur):[];
+  return `
+  <div class="page-head"><h2>沟通协作</h2></div>
+  <div class="two-col">
+    <div class="card panel">
+      <div class="panel-head"><h3>会话列表（${DB.chats.length}）</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-ghost btn-sm" onclick="exportChat()">导出聊天记录</button>
+          ${canWrite()?`<button class="btn btn-primary btn-sm" onclick="openChatForm()">+ 新建群聊</button>`:""}
+        </div>
+      </div>
+      ${listHTML}
+    </div>
+    ${cur?`<div class="card panel" style="display:flex;flex-direction:column">
+      <div class="panel-head"><h3>${esc(cur.name)}${cur.kind==="群聊"?` <span class="badge badge-blue">群聊</span>`:""}</h3>${members.length?`<span class="sub">成员：${esc(members.join("、"))}</span>`:`<span class="badge badge-green">在线</span>`}${cur.kind==="群聊"&&canWrite()?`<button class="btn btn-ghost btn-sm" onclick="openInviteMembers()">邀请成员</button>`:""}</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:12px;margin-bottom:14px;max-height:340px;overflow-y:auto">
+        ${cur.msgs.map(m=>{ const mine=m.from==="我"||(currentUser&&m.from===currentUser.name); return `<div ${mine?'style="text-align:right"':""}><div class="sub" style="margin-bottom:4px">${esc(mine?"我":(m.from||(cur.kind==="群聊"?"成员":"家长")))} · ${m.time}</div><div style="background:${mine?"var(--primary);color:#fff":"#f0f4f6"};border-radius:10px;padding:10px 12px;max-width:80%;display:inline-block">${esc(m.text)}</div></div>`; }).join("")}
+      </div>
+      <div class="toolbar"><input id="chat-input" style="flex:1" placeholder="输入消息" onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn btn-primary btn-sm" onclick="sendMsg()">发送</button></div>
+    </div>`:`<div class="card panel"><div class="empty">暂无会话，可新建群聊</div></div>`}
+  </div>`;
+});
+async function sendMsg(){
+  if(!guestGuard("chat-send","发送协作消息")) return;
+  const i=chatIdx,box=document.getElementById("chat-input"); if(!box) return;
+  const text=box.value.trim(); if(!text)return;
+  try{
+    const c=DB.chats[i];
+    const body={text};
+    // 群聊消息附带发送者姓名，后端按姓名落库
+    if(c&&c.kind==="群聊"&&currentUser) body.from=currentUser.name;
+    await api("POST",`/api/chats/${c.id}/messages`,body);
+    await reload(["chats"]);
+    nav("parent");
+  }catch(e){ toast(e.message); }
+}
+function openChatForm(){
+  if(!guestGuard("chat-create","新建群聊")) return;
+  const isEnt = currentUser && currentUser.portal==="enterprise";
+  const allow = isEnt
+    ? ["企业导师","企业教秘","企业学员","管理员"]
+    : ["学生","家长","教师","教秘","管理员"];
+  const candidates=DB.users.filter(u=>allow.includes(u.role) && u.status!=="停用");
+  openModal("新建群聊",`
+    <div class="form-grid">
+      <div class="field full"><label>群聊名称</label><input id="c-name" placeholder="请输入群聊名称"></div>
+      <div class="field full"><label>选择成员（可多选）</label>
+        <div style="max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+          ${candidates.length?candidates.map(u=>`<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" class="chat-member" value="${esc(u.name)}" style="width:auto"> <span>${esc(u.name)}</span><span class="sub">· ${esc(u.role)} · ${esc(u.dept||"—")}</span></label>`).join(""):`<div class="sub">暂无可选成员</div>`}
+        </div>
+      </div>
+    </div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="createChat()">创建群聊</button>`);
+}
+async function createChat(){
+  if(!guestGuard("chat-create","新建群聊")) return;
+  const name=(document.getElementById("c-name").value||"").trim();
+  if(!name){ toast("请填写群聊名称"); return; }
+  const members=[...document.querySelectorAll(".chat-member:checked")].map(el=>el.value);
+  if(!members.length){ toast("请至少选择 1 名成员"); return; }
+  try{
+    await api("POST","/api/chats",{name,members});
+    await reload(["chats"]);
+    chatIdx=DB.chats.length-1;
+    closeModal(); toast("群聊已创建"); nav("parent");
+  }catch(e){ toast(e.message); }
+}
+/* 邀请成员加入已有群聊 */
+function openInviteMembers(){
+  const c=DB.chats[chatIdx]; if(!c) return;
+  const exist=String(c.members||"").split(",").map(s=>s.trim()).filter(Boolean);
+  const isEnt = currentUser && currentUser.portal==="enterprise";
+  const allow = isEnt
+    ? ["企业导师","企业教秘","企业学员","管理员"]
+    : ["学生","家长","教师","教秘","管理员"];
+  const candidates=DB.users.filter(u=>allow.includes(u.role) && u.status!=="停用" && !exist.includes(u.name));
+  openModal("邀请成员",`
+    <div class="sub" style="margin-bottom:10px">群聊：${esc(c.name)}（当前 ${exist.length} 人）</div>
+    <div style="max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+      ${candidates.length?candidates.map(u=>`<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" class="invite-member" value="${esc(u.name)}" style="width:auto"> <span>${esc(u.name)}</span><span class="sub">· ${esc(u.role)} · ${esc(u.dept||"—")}</span></label>`).join(""):`<div class="sub">暂无可邀请成员</div>`}
+    </div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveInviteMembers()">加入群聊</button>`);
+}
+async function saveInviteMembers(){
+  const c=DB.chats[chatIdx]; if(!c) return;
+  const members=[...document.querySelectorAll(".invite-member:checked")].map(el=>el.value);
+  if(!members.length){ toast("请选择成员"); return; }
+  try{
+    await api("PUT",`/api/chats/${c.id}/members`,{members});
+    await reload(["chats"]);
+    closeModal(); toast("已邀请 "+members.length+" 人加入群聊"); nav("parent");
+  }catch(e){ toast(e.message); }
+}
+/* 导出当前会话的聊天记录 */
+function exportChat(){
+  const c=DB.chats[chatIdx];
+  if(!c){ toast("暂无会话可导出"); return; }
+  downloadCSV("聊天记录_"+c.name+".csv",[["会话","发送者","时间","内容"],...c.msgs.map(m=>[c.name,m.from||"",m.time,m.text])]);
+  toast("聊天记录已导出");
+}
+
+/* ============ 直播课堂（PC） ============ */
+let pcLivePoll=null, pcLivePush=null, pcLiveStream=null, pcReplayTimer=null, pcReplayFrames=[], pcReplayIdx=0;
+let pcWebRtc=null, pcRtcPoll=null, pcStudentRtc=null, pcStudentPoll=null, pcStudentSeen=0, pcStudentVideoActive=false, pcStudentOfferSdp="";
+let pcScreenStream=null, pcSharing=false;
+function stopPcLiveTimers(){
+  if(pcLivePoll){clearInterval(pcLivePoll);pcLivePoll=null;}
+  if(pcLivePush){clearInterval(pcLivePush);pcLivePush=null;}
+  if(pcReplayTimer){clearInterval(pcReplayTimer);pcReplayTimer=null;}
+  if(pcRtcPoll){clearInterval(pcRtcPoll);pcRtcPoll=null;}
+  if(pcStudentPoll){clearInterval(pcStudentPoll);pcStudentPoll=null;}
+  if(pcWebRtc){try{pcWebRtc.close();}catch(e){} pcWebRtc=null;}
+  if(pcStudentRtc){try{pcStudentRtc.close();}catch(e){} pcStudentRtc=null;}
+  if(pcScreenStream){try{pcScreenStream.getTracks().forEach(t=>t.stop());}catch(e){} pcScreenStream=null;}
+  pcSharing=false;
+  pcStudentSeen=0; pcStudentVideoActive=false; pcStudentOfferSdp="";
+}
+/* 屏幕共享：把教师的屏幕/窗口画面作为直播视频（学生端 WebRTC 实时看，帧兜底也变为屏幕画面） */
+async function pcToggleShare(){
+  if(pcSharing) return pcStopShare();
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
+    toast("当前浏览器不支持屏幕共享，请用 Chrome / Edge 通过 http://localhost:3000 访问");
+    return;
+  }
+  try{
+    const screen=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false});
+    pcScreenStream=screen; pcSharing=true;
+    if(pcWebRtc){ const sender=pcWebRtc.getSenders().find(s=>s.track && s.track.kind==="video"); if(sender) await sender.replaceTrack(screen.getVideoTracks()[0]); }
+    const v=document.getElementById("pc-live-preview"); if(v){ v.srcObject=screen; v.play().catch(()=>{}); }
+    const btn=document.getElementById("pc-share-btn"); if(btn){ btn.textContent="停止共享"; }
+    const track=screen.getVideoTracks()[0]; if(track) track.onended=()=>pcStopShare();
+    toast("已开始共享屏幕");
+  }catch(e){ toast("屏幕共享失败：" + (e && e.message ? e.message : "已取消")); }
+}
+async function pcStopShare(){
+  try{ if(pcScreenStream){ pcScreenStream.getTracks().forEach(t=>t.stop()); pcScreenStream=null; } }catch(e){}
+  pcSharing=false;
+  try{
+    if(pcWebRtc && pcLiveStream){ const sender=pcWebRtc.getSenders().find(s=>s.track && s.track.kind==="video"); if(sender && pcLiveStream.getVideoTracks()[0]) await sender.replaceTrack(pcLiveStream.getVideoTracks()[0]); }
+  }catch(e){}
+  const v=document.getElementById("pc-live-preview"); if(v && pcLiveStream){ v.srcObject=pcLiveStream; v.play().catch(()=>{}); }
+  const btn=document.getElementById("pc-share-btn"); if(btn){ btn.textContent="共享屏幕"; }
+  toast("已停止共享");
+}
+reg("live","直播课堂",()=>`
+  <div class="page-head"><h2>直播课堂</h2></div>
+  <div class="card panel" style="margin-bottom:12px"><div id="pc-live-box"><div class="empty">加载中…</div></div></div>
+  <div class="card panel"><div class="panel-head"><h3>直播回放</h3></div><div id="pc-replay-box"><div class="empty">加载中…</div></div></div>`);
+async function pcRenderLive(){
+  const box=document.getElementById("pc-live-box"); if(!box) return;
+  let live=null; try{ live=await api("GET","/api/live"); }catch(e){}
+  const canManage=canWrite();
+  if(canManage){
+    if(!live){
+      if(!document.getElementById("pc-live-title")){
+        box.innerHTML=`<div class="form-grid"><div class="field full"><label>直播标题</label><input id="pc-live-title" placeholder="请输入直播标题"></div><div class="field full"><button class="btn btn-primary" onclick="pcStartLive()">开始直播</button> <button class="btn btn-ghost" onclick="pcSaveReplay()">保存上次直播回放</button></div></div>`;
+      }
+    } else if(!document.getElementById("pc-live-preview")){
+      box.innerHTML=`<div class="sub" id="pc-live-info"></div><div class="sub" id="pc-live-viewers"></div><video id="pc-live-preview" autoplay muted playsinline style="width:100%;max-height:360px;background:#111;border-radius:10px;margin-top:10px"></video><div style="display:flex;gap:10px;margin-top:12px"><button class="btn btn-ghost" id="pc-share-btn" onclick="pcToggleShare()">${pcSharing?"停止共享":"共享屏幕"}</button><button class="btn btn-ghost" onclick="pcSaveReplay()">保存回放</button><button class="btn btn-primary" onclick="pcStopLive()">结束直播</button></div>`;
+      const v=document.getElementById("pc-live-preview");
+      if(pcLiveStream&&v) v.srcObject=pcLiveStream;
+      if(!pcLivePush) pcLivePush=setInterval(pcPushFrame,2000);
+      const info=document.getElementById("pc-live-info"); if(info) info.textContent=live.title+" · "+live.teacher+" · "+live.startAt+" · 观看 "+live.viewers+" 人";
+      const vw=document.getElementById("pc-live-viewers"); if(vw) vw.textContent=live.viewerNames&&live.viewerNames.length?("观看名单："+live.viewerNames.join("、")):"";
+    } else {
+      const info=document.getElementById("pc-live-info"); if(info) info.textContent=live.title+" · "+live.teacher+" · "+live.startAt+" · 观看 "+live.viewers+" 人";
+      const vw=document.getElementById("pc-live-viewers"); if(vw) vw.textContent=live.viewerNames&&live.viewerNames.length?("观看名单："+live.viewerNames.join("、")):"";
+    }
+  } else {
+    if(live){
+      if(!document.getElementById("pc-live-video")){
+        box.innerHTML=`<div class="sub" id="pc-live-info"></div>
+          <video id="pc-live-video" autoplay playsinline muted style="width:100%;max-height:360px;background:#111;border-radius:10px;margin-top:10px;display:none"></video>
+          <img id="pc-live-frame" style="width:100%;max-height:360px;object-fit:contain;background:#111;border-radius:10px;margin-top:10px;display:none">
+          <div class="sub" id="pc-live-frame-tip" style="margin-top:6px">正在连接直播视频…</div>`;
+        pcStudentVideoActive=false;
+      }
+      const info=document.getElementById("pc-live-info"); if(info) info.textContent=live.title+" · "+live.teacher+" · "+live.startAt+" · 观看 "+live.viewers+" 人";
+      const img=document.getElementById("pc-live-frame");
+      if(img&&live.frame&&img.dataset.frame!==live.frame){ img.dataset.frame=live.frame; img.src=live.frame; if(!pcStudentVideoActive) img.style.display="block"; }
+      const vid=document.getElementById("pc-live-video");
+      if(vid&&pcStudentVideoActive){ vid.style.display="block"; if(img) img.style.display="none"; }
+      if(!pcStudentPoll) pcStudentPoll=setInterval(pcJoinWebRTC,2000);
+      if(!pcStudentRtc) pcJoinWebRTC();
+      if(currentUser&&currentUser.name&&!pcRenderLive._joined){ pcRenderLive._joined=true; api("POST","/api/live/join",{name:currentUser.name}).catch(()=>{}); }
+    } else if(!document.getElementById("pc-live-empty")){
+      box.innerHTML=`<div class="empty" id="pc-live-empty">暂无直播</div>`;
+    }
+  }
+  pcRenderReplays();
+}
+async function pcJoinWebRTC(){
+  try{
+    const r=await api("GET","/api/rtc/signal?from=student");
+    if(!r || !r.offer) return;
+    const vid=document.getElementById("pc-live-video");
+    if(!vid) return;
+    const sdp=(r.offer && r.offer.sdp)||"";
+    if(sdp!==pcStudentOfferSdp){
+      // 新一轮直播：重建连接
+      if(pcStudentRtc){ try{ pcStudentRtc.close(); }catch(e){} pcStudentRtc=null; }
+      pcStudentVideoActive=false; pcStudentSeen=0; pcStudentOfferSdp=sdp;
+      pcStudentRtc=new RTCPeerConnection({iceServers:[]});
+      pcStudentRtc.ontrack=(e)=>{
+        pcStudentVideoActive=true;
+        vid.srcObject=e.streams[0];
+        vid.style.display="block";
+        const img=document.getElementById("pc-live-frame"); if(img) img.style.display="none";
+        const tip=document.getElementById("pc-live-frame-tip"); if(tip) tip.style.display="none";
+      };
+      pcStudentRtc.onicecandidate=(e)=>{ if(e.candidate) api("POST","/api/rtc/signal",{from:"student",type:"candidate",data:e.candidate}).catch(()=>{}); };
+      await pcStudentRtc.setRemoteDescription(new RTCSessionDescription(r.offer));
+      const answer=await pcStudentRtc.createAnswer();
+      await pcStudentRtc.setLocalDescription(answer);
+      await api("POST","/api/rtc/signal",{from:"student",type:"answer",data:pcStudentRtc.localDescription});
+    }
+    for(; pcStudentSeen<r.candidates.length; pcStudentSeen++){
+      try{ await pcStudentRtc.addIceCandidate(new RTCIceCandidate(r.candidates[pcStudentSeen])); }catch(e){}
+    }
+  }catch(e){}
+}
+async function pcStartLive(){
+  const title=(document.getElementById("pc-live-title")?.value||"").trim() || "直播课堂";
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast("当前浏览器不支持摄像头，请用 Chrome / Edge 通过 http://localhost:3000 访问");
+    return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+    await api("POST","/api/live/start",{title,teacher:currentUser.name});
+    pcLiveStream=stream;
+    // WebRTC：把本地摄像头流推给学生浏览器（<video> 播放器实时观看）
+    try{
+      if(pcWebRtc){try{pcWebRtc.close();}catch(e){} pcWebRtc=null;}
+      pcWebRtc=new RTCPeerConnection({iceServers:[]});
+      stream.getTracks().forEach(t=>pcWebRtc.addTrack(t,stream));
+      pcWebRtc.onicecandidate=e=>{ if(e.candidate) api("POST","/api/rtc/signal",{from:"teacher",type:"candidate",data:e.candidate}).catch(()=>{}); };
+      const offer=await pcWebRtc.createOffer();
+      await pcWebRtc.setLocalDescription(offer);
+      await api("POST","/api/rtc/signal",{from:"teacher",type:"offer",data:pcWebRtc.localDescription});
+      if(pcRtcPoll) clearInterval(pcRtcPoll);
+      let seen=0, answerSet=false;
+      pcRtcPoll=setInterval(async ()=>{
+        if(!pcWebRtc) return;
+        try{
+          const r=await api("GET","/api/rtc/signal?from=teacher");
+          if(r.answer && !answerSet && pcWebRtc.signalingState==="have-local-offer"){
+            try{ await pcWebRtc.setRemoteDescription(new RTCSessionDescription(r.answer)); answerSet=true; }catch(e){}
+          }
+          for(; seen<r.candidates.length; seen++){
+            try{ await pcWebRtc.addIceCandidate(new RTCIceCandidate(r.candidates[seen])); }catch(e){}
+          }
+        }catch(e){}
+      },1500);
+    }catch(e){ console.warn("WebRTC 教师端初始化失败", e); }
+    toast("直播已开始");
+    pcRenderLive();
+  }catch(e){
+    toast("摄像头/直播启动失败：" + (e && e.message ? e.message : "请在浏览器允许摄像头权限"));
+  }
+}
+async function pcPushFrame(){
+  const v=document.getElementById("pc-live-preview");
+  if(!v||!pcLiveStream||!v.videoWidth) return;
+  try{
+    const c=document.createElement("canvas");
+    const w=Math.min(640,v.videoWidth); c.width=w; c.height=Math.round(w*(v.videoHeight/v.videoWidth));
+    c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+    const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",0.6));
+    if(!blob) return;
+    const up=await uploadFile(new File([blob],"frame.jpg",{type:"image/jpeg"}));
+    await api("POST","/api/live/frame",{url:up.url});
+  }catch(e){}
+}
+async function pcStopLive(){
+  let r=null;
+  try{ r=await api("POST","/api/live/stop"); }catch(e){}
+  stopPcLiveTimers();
+  if(pcLiveStream){ pcLiveStream.getTracks().forEach(t=>t.stop()); pcLiveStream=null; }
+  toast(r&&r.replayId?"直播已结束，回放已自动保存":"直播已结束");
+  pcRenderLive();
+  pcRenderReplays();
+}
+async function pcSaveReplay(){
+  try{ await api("POST","/api/live/save-replay",{}); toast("回放已保存"); pcRenderReplays(); }
+  catch(e){ toast(e.message); }
+}
+async function pcRenderReplays(){
+  const box=document.getElementById("pc-replay-box"); if(!box) return;
+  let list=[]; try{ list=await api("GET","/api/live/replays"); }catch(e){}
+  box.innerHTML=list.length?list.map(r=>`<div class="list-row"><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(r.title)}</div><div class="sub">${esc(r.teacher)} · ${esc(r.duration)} · 观看 ${r.viewers} 人${canWrite()&&r.viewer_names?`：${esc(r.viewer_names)}`:""}</div></div><button class="btn btn-ghost btn-sm" onclick="pcPlayReplay('${esc(r.id)}')">播放</button></div>`).join(""):`<div class="empty">暂无回放</div>`;
+}
+async function pcPlayReplay(id){
+  try{
+    const d=await api("GET","/api/live/replays/"+id);
+    if(d.video_url){
+      openModal(d.title,`<video src="${esc(d.video_url)}" controls style="width:100%;max-height:420px;border-radius:10px;background:#000"></video>`,`<button class="btn btn-primary" onclick="closeModal(true)">关闭</button>`);
+      if(currentUser) api("POST","/api/live/replays/"+id+"/view",{name:currentUser.name}).catch(()=>{});
+      pcRenderReplays();
+      return;
+    }
+    pcReplayFrames=Array.isArray(d.frames)?d.frames:[];
+    if(!pcReplayFrames.length){ toast("暂无回放画面"); return; }
+    pcReplayIdx=0;
+    if(pcReplayTimer){ clearInterval(pcReplayTimer); pcReplayTimer=null; }
+    openModal(d.title,`<img id="pc-replay-frame" src="${esc(pcReplayFrames[0])}" style="width:100%;max-height:380px;object-fit:contain;background:#111;border-radius:10px"><div class="sub" style="margin-top:8px">第 <span id="pc-replay-idx">1</span>/${pcReplayFrames.length} 帧</div>`,`<button class="btn btn-ghost" onclick="pcToggleReplay()">暂停 / 继续</button><button class="btn btn-primary" onclick="closeModal(true)">关闭</button>`);
+    pcReplayTimer=setInterval(()=>{ pcReplayIdx=(pcReplayIdx+1)%pcReplayFrames.length; const img=document.getElementById("pc-replay-frame"); if(img) img.src=pcReplayFrames[pcReplayIdx]; const i=document.getElementById("pc-replay-idx"); if(i) i.textContent=pcReplayIdx+1; },2000);
+    if(currentUser) api("POST","/api/live/replays/"+id+"/view",{name:currentUser.name}).catch(()=>{});
+    pcRenderReplays();
+  }catch(e){ toast(e.message); }
+}
+function pcToggleReplay(){
+  if(pcReplayTimer){ clearInterval(pcReplayTimer); pcReplayTimer=null; return; }
+  if(!pcReplayFrames.length) return;
+  pcReplayTimer=setInterval(()=>{ pcReplayIdx=(pcReplayIdx+1)%pcReplayFrames.length; const img=document.getElementById("pc-replay-frame"); if(img) img.src=pcReplayFrames[pcReplayIdx]; },2000);
+}
+
+/* ============ 课程商城（PC） ============ */
+let pcProductVideoUrl="", pcProductVideoName="", pcProductCover="";
+function pcPickProductCover(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  uploadFile(f).then(res=>{ pcProductCover=res.url; toast("海报已上传"); }).catch(e=>toast(e.message));
+}
+reg("products","课程商城",()=>`
+  <div class="page-head"><h2>课程商城</h2></div>
+  ${canWrite()?`<div class="card panel" style="max-width:720px;margin-bottom:12px">
+    <div class="form-grid">
+      <div class="field full"><label>商品名称</label><input id="pd-title"></div>
+      <div class="field"><label>课程形式</label><select id="pd-form"><option>直播课</option><option>录播课</option></select></div>
+      <div class="field"><label>班次 / 类型</label><input id="pd-group" placeholder="如：23 软件 1 班 / Java 方向"></div>
+      <div class="field"><label>价格（元）</label><input type="number" id="pd-price" value="0"></div>
+      <div class="field"><label>状态</label><select id="pd-status"><option>未开始</option><option>进行中</option><option>已结束</option><option>上架</option></select></div>
+      <div class="field"><label>开播时间（直播课）</label><input id="pd-time" placeholder="如：2026-11-25 19:30"></div>
+      <div class="field full"><label>课程海报（选填）</label><input type="file" id="pd-cover" accept="image/*" onchange="pcPickProductCover(this)"></div>
+      <div class="field"><label>录播时长（录播课）</label><input id="pd-duration" placeholder="如：45 分钟"></div>
+      <div class="field full"><label>录播视频（录播课，选填）</label><input type="file" id="pd-video" accept="video/*" onchange="pcPickProductVideo(this)"></div>
+      <div class="field full"><label>或选择直播回放（录播课，选填）</label><select id="pd-replay"><option value="">不选</option></select></div>
+    </div>
+    <div style="margin-top:14px"><button class="btn btn-primary" onclick="pcSaveProduct()">上架商品</button></div>
+  </div>`:""}
+  <div class="card panel"><div id="pc-products"><div class="empty">加载中…</div></div></div>`);
+async function pcRenderProducts(){
+  const box=document.getElementById("pc-products"); if(!box) return;
+  let list=[],bought=[],replays=[];
+  try{ list=await api("GET","/api/products"); bought=await api("GET","/api/products/bought?name="+encodeURIComponent(currentUser.name)); replays=await api("GET","/api/live/replays"); }catch(e){}
+  const sel=document.getElementById("pd-replay");
+  if(sel){ replays.forEach(r=>{ if(![...sel.options].some(o=>o.value===r.id)){ const o=document.createElement("option"); o.value=r.id; o.textContent=r.title; sel.appendChild(o); } }); }
+  const isBought=id=>bought.some(b=>b.id===id);
+  box.innerHTML=list.length?list.map(p=>`<div class="list-row">${p.cover?`<img src="${esc(p.cover)}" style="width:96px;height:64px;object-fit:cover;border-radius:8px;margin-right:12px;flex-shrink:0">`:""}<div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p.title)} <span class="badge badge-blue">${esc(p.status)}</span></div><div class="sub">${esc(p.form)} · ${esc(p.group_type||"未分类")} · ${esc(p.teacher)}${p.start_time?" · 开播 "+esc(p.start_time):""}${p.duration?" · 时长 "+esc(p.duration):""}</div><div class="sub">¥${p.price} · 已购 ${p.buyers} 人</div></div>${canWrite()?`<button class="btn btn-ghost btn-sm" onclick="pcProductBuyers('${esc(p.id)}')">购买名单</button><button class="btn btn-ghost btn-sm" onclick="pcDeleteProduct('${esc(p.id)}')">下架</button>`:isBought(p.id)?`<button class="btn btn-primary btn-sm" onclick="pcWatchProduct('${esc(p.id)}')">观看</button>`:`<button class="btn btn-primary btn-sm" onclick="pcBuyProduct('${esc(p.id)}')">购买</button>`}</div>`).join(""):`<div class="empty">暂无课程</div>`;
+}
+function pcPickProductVideo(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  uploadVideo(f).then(res=>{ pcProductVideoUrl=res.url; pcProductVideoName=res.name; toast("视频已上传"); }).catch(e=>toast(e.message));
+}
+async function pcSaveProduct(){
+  const title=(document.getElementById("pd-title")?.value||"").trim();
+  if(!title){ toast("请填写商品名称"); return; }
+  try{
+    await api("POST","/api/products",{title,form:document.getElementById("pd-form").value,group_type:(document.getElementById("pd-group").value||"").trim(),price:document.getElementById("pd-price").value,status:document.getElementById("pd-status").value,start_time:(document.getElementById("pd-time").value||"").trim(),video_url:pcProductVideoUrl,video_name:pcProductVideoName,replay_id:document.getElementById("pd-replay").value,cover:pcProductCover,duration:(document.getElementById("pd-duration").value||"").trim(),teacher:currentUser.name});
+    toast("已上架"); pcProductVideoUrl=""; pcProductVideoName=""; pcProductCover=""; pcRenderProducts();
+  }catch(e){ toast(e.message); }
+}
+async function pcBuyProduct(id){ try{ await api("POST","/api/products/"+id+"/buy",{student:currentUser.name}); toast("购买成功"); pcRenderProducts(); }catch(e){ toast(e.message); } }
+async function pcProductBuyers(id){
+  try{ const list=await api("GET","/api/products/"+id+"/buyers"); openModal("购买名单",list.length?list.map(b=>`<div class="list-row"><div style="flex:1">${esc(b.student)}</div><div class="sub">${esc(b.time)} · ¥${b.price}</div></div>`).join(""):`<div class="empty">暂无购买</div>`,`<button class="btn btn-ghost" onclick="closeModal(true)">关闭</button>`); }
+  catch(e){ toast(e.message); }
+}
+async function pcDeleteProduct(id){ if(!confirm("确认下架该商品？")) return; try{ await api("DELETE","/api/products/"+id); toast("已下架"); pcRenderProducts(); }catch(e){ toast(e.message); } }
+async function pcWatchProduct(id){
+  try{
+    const list=await api("GET","/api/products");
+    const p=list.find(x=>x.id===id); if(!p){ toast("商品不存在"); return; }
+    if(p.form==="直播课"){ nav("live"); return; }
+    if(p.video_url){ openModal(p.title,`<video src="${esc(p.video_url)}" controls style="width:100%;max-height:420px;border-radius:10px"></video>`,`<button class="btn btn-primary" onclick="closeModal(true)">关闭</button>`); return; }
+    if(p.replay_id){ pcPlayReplay(p.replay_id); return; }
+    toast("暂无可播放内容");
+  }catch(e){ toast(e.message); }
+}
+
+/* ============ 公告通知 ============ */
+reg("message","公告通知",()=>`
+  <div class="page-head"><h2>公告通知</h2></div>
+  <div class="${canWrite()?"two-col":""}">
+    <div class="card panel">
+      <div class="panel-head"><h3>公告与推送记录（${DB.messages.length}）</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-ghost btn-sm" onclick="exportMessages()">导出 CSV</button>
+          ${canWrite()?`<button class="btn btn-ghost btn-sm" onclick="importMessages()">导入 CSV</button>`:""}
+        </div>
+      </div>
+      ${DB.messages.map((m,i)=>`<div class="list-row"><div class="avatar-sm">${esc(m.title.charAt(0))}</div>
+        <div style="flex:1"><div style="font-weight:600">${esc(m.title)} <span class="sub" style="font-weight:400">→ ${esc(m.target)}</span></div><div class="sub">${esc(m.body)}</div><div class="sub">${m.time}</div></div>
+        <div style="display:flex;align-items:center;gap:10px">${statusBadge(m.status)}${canWrite()?`<span class="link danger" onclick="delMsg(${i})">删除</span>`:""}</div>
+      </div>`).join("")||`<div class="empty">暂无公告记录</div>`}
+    </div>
+    ${canWrite()?`<div class="card panel">
+      <div class="panel-head"><h3>发布公告 / 消息推送</h3></div>
+      <div class="form-grid">
+        <div class="field"><label>接收对象</label><select id="m-target"><option>全体学生</option><option>班级学员</option><option>家长</option><option>教师</option><option>全体成员</option></select></div>
+        <div class="field"><label>消息类型</label><select id="m-type"><option>作业提醒</option><option>成绩通知</option><option>证书公告</option><option>系统公告</option></select></div>
+        <div class="field full"><label>标题</label><input id="m-title"></div>
+        <div class="field full"><label>正文内容</label><textarea id="m-body" rows="4"></textarea></div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px"><button class="btn btn-primary" onclick="pushMsg()">发布公告</button><button class="btn btn-ghost" onclick="saveDraft()">存为草稿</button></div>
+    </div>`:""}
+  </div>`);
+async function pushMsg(){
+  if(!guestGuard("msg-push","推送消息")) return;
+  const title=document.getElementById("m-title").value.trim(),body=document.getElementById("m-body").value.trim();
+  if(!title){ toast("请填写标题"); return; }
+  try{
+    await api("POST","/api/messages",{title,target:document.getElementById("m-target").value,body});
+    await reload(["messages"]);
+    toast("消息已推送"); nav("message");
+  }catch(e){ toast(e.message); }
+}
+async function delMsg(i){
+  if(!guestGuard("msg-del","删除推送记录")) return;
+  if(!confirm("确认删除该推送记录？"))return;
+  try{ await api("DELETE","/api/messages/"+DB.messages[i].id); await reload(["messages"]); nav("message"); }catch(e){ toast(e.message); }
+}
+/* 公告导入导出：表头 → 标题、接收对象、正文 */
+function exportMessages(){
+  downloadCSV("公告通知.csv",[["标题","接收对象","正文","时间","状态"],...DB.messages.map(m=>[m.title,m.target,m.body,m.time,m.status])]);
+  toast("公告记录已导出");
+}
+function importMessages(){
+  if(!guestGuard("message-import","导入公告")) return;
+  pickCSV(async rows=>{
+    const list=csvObjects(rows);
+    if(!list.length){ toast("CSV 中没有数据行"); return; }
+    let ok=0,fail=0;
+    for(const o of list){
+      const title=csvVal(o,["标题","title"]);
+      if(!title){ fail++; continue; }
+      try{
+        await api("POST","/api/messages",{title,target:csvVal(o,["接收对象","对象","target"])||"全体学生",body:csvVal(o,["正文","内容","body"])});
+        ok++;
+      }catch(e){ fail++; }
+    }
+    await reload(["messages"]);
+    importDone("公告",ok,fail,()=>nav("message"));
+  });
+}
+
+/* ============ 作业批改（流水线模式 + AI 辅助） ============ */
+let gradeFilter={kw:"",status:"全部"};
+let gradeFlow={queue:[],idx:0}; // 流水线批改队列
+function gradeQueueItems(){
+  return DB.answers.filter(a=>(!gradeFilter.kw||a.student.includes(gradeFilter.kw)||a.no.includes(gradeFilter.kw))&&(gradeFilter.status==="全部"||a.status===gradeFilter.status));
+}
+reg("grading","作业批改",()=>{
+  const list=gradeQueueItems();
+  const pending=DB.answers.filter(a=>a.status==="待批改").length;
+  const done=DB.answers.filter(a=>a.status==="已批改").length;
+  const autoDone=DB.answers.filter(a=>a.status==="已批改"&&String(a.comment||"").startsWith("系统自动批改")).length;
+  const total=DB.answers.length;
+  const rate=total?Math.round(done/total*100):0;
+  const studentMeta=a=>{
+    const u=DB.users.find(x=>x.name===a.student);
+    const cnt=DB.answers.filter(x=>x.student===a.student).length;
+    return `${u?esc(u.dept||"—")+" · "+esc(u.account):"未建账号"} · 共 ${cnt} 份`;
+  };
+  return `
+  <div class="page-head"><h2>作业批改</h2></div>
+  <div class="cards stat-cards" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+    <div class="card stat"><div class="label">待批改</div><div class="num" style="color:var(--amber)">${pending}</div><div class="trend">占全部 ${total} 份的 ${total?Math.round(pending/total*100):0}%</div></div>
+    <div class="card stat"><div class="label">已批改</div><div class="num" style="color:var(--green)">${done}</div><div class="trend">完成率 ${rate}%${autoDone?` · 系统自动批改 ${autoDone} 份`:""}</div></div>
+    <div class="card stat"><div class="label">覆盖学员</div><div class="num">${new Set(DB.answers.map(a=>a.student)).size}</div><div class="trend">答卷共 ${total} 份</div></div>
+  </div>
+  <div class="card panel">
+    <div class="panel-head">
+      <div class="toolbar"><input value="${esc(gradeFilter.kw)}" oninput="gradeFilter.kw=this.value;nav('grading')">
+      <select onchange="gradeFilter.status=this.value;nav('grading')"><option>全部状态</option><option ${gradeFilter.status==="待批改"?"selected":""}>待批改</option><option ${gradeFilter.status==="已批改"?"selected":""}>已批改</option></select></div>
+      ${canWrite()&&pending?`<button class="btn btn-primary btn-sm" onclick="startGrading()">▶ 流水线批改（待批 ${pending} 份）</button>`:""}
+    </div>
+    <table><colgroup><col style="width:10%"><col style="width:19%"><col style="width:21%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:18%"></colgroup>
+    <thead><tr><th>答卷号</th><th>学员信息</th><th>所属任务</th><th>提交时间</th><th>客观分</th><th>总分</th><th>状态 / 操作</th></tr></thead>
+    <tbody>${list.length?list.map(a=>`<tr><td>${a.no}</td>
+      <td><span class="link" onclick="openGradeFor('${a.no}')"><b>${esc(a.student)}</b></span><div class="sub">${studentMeta(a)}</div></td>
+      <td>${esc(a.exam)}${a.content?' <span class="badge badge-blue">文字</span>':""}${a.files&&a.files.length?` <span class="badge badge-blue">附件 ${a.files.length}</span>`:""}</td>
+      <td class="sub">${a.time}</td><td>${a.objective}</td><td><b>${a.status==="已批改"?a.score:"—"}</b></td>
+      <td>${statusBadge(a.status)} ${canWrite()?(a.status==="待批改"?`<span class="link" onclick="openGradeFor('${a.no}')">批改</span>`:`<span class="link" onclick="viewAnswer('${a.no}')">查看</span>`):""}</td></tr>`).join(""):`<tr><td colspan="7" class="empty">无匹配答卷</td></tr>`}</tbody></table>
+  </div>`;
+});
+function startGrading(){
+  if(!guestGuard("grading-flow","流水线批改")) return;
+  const q=gradeQueueItems().filter(a=>a.status==="待批改");
+  if(!q.length){ toast("当前筛选下暂无待批改答卷"); return; }
+  gradeFlow={queue:q,idx:0};
+  renderGradeModal();
+}
+function gradeForm(no){
+  if(!guestGuard("grade-open","批改答卷")) return;
+  const cur=DB.answers.find(x=>x.no===no);
+  if(!cur){ toast("答卷不存在"); return; }
+  // 从当前这份开始，随后接着处理其余待批改答卷
+  const rest=gradeQueueItems().filter(a=>a.status==="待批改"&&a.no!==no);
+  gradeFlow={queue:cur.status==="待批改"?[cur,...rest]:[cur],idx:0};
+  renderGradeModal();
+}
+// 点击总览中的学生姓名：待批改直接呈上批改弹窗，已批改展示答卷详情
+function openGradeFor(no){
+  const a=DB.answers.find(x=>x.no===no);
+  if(!a){ toast("答卷不存在"); return; }
+  if(a.status==="待批改"&&canWrite()) gradeForm(no);
+  else viewAnswer(no);
+}
+/* 作答内容预览块：文字作答 + 多附件 + 旧版视频作品（批改弹窗 / 查看弹窗共用） */
+function answerPreviewHTML(a){
+  const parts=[];
+  if(a.content) parts.push(`<div class="field full"><label>学员文字作答</label><div class="card" style="padding:10px;background:#fafcfd;white-space:pre-wrap;max-height:150px;overflow-y:auto">${esc(a.content)}</div></div>`);
+  const files=a.files||[];
+  if(files.length) parts.push(`<div class="field full"><label>作业附件（${files.length}）</label><div>${files.map((f,i)=>`<span class="link" onclick="openAnswerFile('${a.no}',${i})">📎 ${esc(f.name||"附件")}</span>`).join("　")}</div></div>`);
+  if(a.video_url) parts.push(`<div class="field full"><label>作业作品</label>${mediaPlayer(a.video_url)}<div class="sub" style="margin-top:6px">${esc(a.video_name||"")}</div></div>`);
+  return parts.join("");
+}
+function openAnswerFile(no,idx){
+  const a=DB.answers.find(x=>x.no===no);
+  const f=a&&a.files?a.files[idx]:null;
+  if(!f){ toast("附件不存在"); return; }
+  openModal("作业附件 · "+(f.name||"附件"),`
+    ${mediaPlayer(f.url)}
+    <div style="margin-top:12px"><a class="link" href="${esc(f.url)}" target="_blank" download>打开 / 下载附件：${esc(f.name||"附件")}</a></div>`);
+}
+function renderGradeModal(){
+  const {queue,idx}=gradeFlow;
+  if(idx>=queue.length){
+    // 本轮结束：被跳过的答卷仍是待批改，提醒老师回总览补批
+    const skipped=queue.filter(x=>x.status==="待批改").length;
+    modalCloseHook=null;
+    closeModal(true);
+    toast(skipped?`本轮结束：仍有 ${skipped} 份已跳过未批改，总览里点学员姓名可继续补批`:"全部批改完成，待批已清零");
+    nav("grading");
+    return;
+  }
+  const a=queue[idx];
+  const u=DB.users.find(x=>x.name===a.student);
+  const paper=examPaperOf(DB.exams.find(x=>x.name===a.exam));
+  const left=queue.length-idx;
+  const stuMeta=u?`${esc(u.dept||"—")} · ${esc(u.account)}`:"未建账号";
+  // 混合卷客观分已在提交时自动判好，教师复核后只批主观题；纯主观卷仍由教师填全部分数
+  const objLabel=paper==="客观+主观"?"客观题得分（系统已自动判分，可修正）":"客观题得分（满分 60）";
+  openModal(`批改答卷 · 第 ${idx+1}/${queue.length} 份`,`
+    <div class="progress" style="margin-bottom:12px"><i style="width:${Math.round((idx+1)/queue.length*100)}%"></i></div>
+    <div class="list-row" style="padding:10px 12px;background:#fafcfd;border-radius:10px;border:none;margin-bottom:14px">
+      <div class="avatar-sm">${esc(a.student.charAt(0))}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600">${esc(a.student)} <span class="sub" style="font-weight:400">${a.no}</span></div>
+        <div class="sub">${stuMeta} · ${esc(a.exam)} · ${a.time}</div>
+      </div>
+      ${paperBadge(paper)}
+      <span class="badge badge-amber" style="margin-left:6px">还剩 ${left} 份</span>
+    </div>
+    <div class="form-grid">
+      ${answerPreviewHTML(a)}
+      <div class="field"><label>${objLabel}</label><input type="number" id="g-obj" value="${a.objective}"></div>
+      <div class="field"><label>主观题得分（满分 40）</label><input type="number" id="g-sub" value="${a.subjective||0}"></div>
+      <div class="field full"><label>评语</label><textarea id="g-comment" rows="3">${esc(a.comment)}</textarea></div>
+    </div>`,
+    `<button class="btn btn-ghost" id="ai-btn" onclick="aiAssistGrade('${a.no}')">AI 辅助评分</button>
+     <button class="btn btn-ghost" onclick="gradeSkip()">跳过</button>
+     <button class="btn btn-ghost" onclick="gradeExit()">退出</button>
+     <button class="btn btn-primary" style="width:auto" onclick="gradeSaveNext('${a.no}')">完成，下一位</button>`, gradeExitCheck);
+}
+// 漏批拦截：退出或点遮罩前统计队列里仍未批改的份数，提醒老师回来补批
+function gradeExitCheck(){
+  const left=gradeFlow.queue.filter(x=>x.status==="待批改").length;
+  if(!left) return true;
+  return confirm(`还有 ${left} 份尚未批改。\n点「确定」先退出，稍后在总览点学员姓名即可继续补批；\n点「取消」返回继续批改。`);
+}
+function gradeExit(){
+  if(!gradeExitCheck()) return;
+  modalCloseHook=null;
+  closeModal(true);
+  nav("grading");
+  toast("已退出批改，总览待批数字会提醒你回来补批");
+}
+async function aiAssistGrade(no){
+  if(!guestGuard("grade-ai","AI 辅助评分")) return;
+  const btn=document.getElementById("ai-btn");
+  if(btn){btn.disabled=true;btn.textContent="AI 生成中…";}
+  try{
+    const r=await api("POST","/api/ai/grade",{no});
+    const subEl=document.getElementById("g-sub"); if(subEl) subEl.value=r.subjective;
+    const cEl=document.getElementById("g-comment"); if(cEl) cEl.value=r.comment;
+    toast("建议已填入，请教师复核后保存");
+  }catch(e){ toast(e.message); }
+  finally{ if(btn){btn.disabled=false;btn.textContent="AI 辅助评分";} }
+}
+function gradeSkip(){
+  const cur=gradeFlow.queue[gradeFlow.idx];
+  gradeFlow.idx++;
+  if(cur) toast("已跳过 "+cur.no);
+  renderGradeModal();
+}
+async function doSaveGrade(no){
+  const obj=Math.max(0,Math.min(60,parseInt(document.getElementById("g-obj").value)||0));
+  const sub=Math.max(0,Math.min(40,parseInt(document.getElementById("g-sub").value)||0));
+  const comment=document.getElementById("g-comment").value.trim();
+  try{
+    await api("PUT","/api/answers/"+no,{objective:obj,subjective:sub,comment});
+    await reload(["answers","overview"]);
+    const item=gradeFlow.queue.find(x=>x.no===no);
+    if(item){ item.status="已批改"; item.objective=obj; item.subjective=sub; item.score=obj+sub; item.comment=comment; }
+    refreshGradeBadge();
+    toast("已保存 "+no);
+    return true;
+  }catch(e){ toast(e.message); return false; }
+}
+async function gradeSaveNext(no){
+  if(!await doSaveGrade(no)) return;
+  gradeFlow.idx++;
+  renderGradeModal();
+}
+function viewAnswer(no){
+  const a=DB.answers.find(x=>x.no===no);
+  const u=DB.users.find(x=>x.name===a.student);
+  openModal("答卷 "+no,`
+    <div class="list-row"><div class="avatar-sm">${esc(a.student.charAt(0))}</div><div><div style="font-weight:600">${esc(a.student)}</div><div class="sub">${u?esc(u.dept||"—")+" · ":""}${esc(a.exam)} · ${a.time}</div></div></div>
+    ${answerPreviewHTML(a)}
+    <div class="form-grid" style="margin-top:14px">
+      <div class="field"><label>客观分</label><input value="${a.objective}" disabled></div>
+      <div class="field"><label>主观分</label><input value="${a.subjective}" disabled></div>
+      <div class="field"><label>总分</label><input value="${a.score}" disabled></div>
+      <div class="field"><label>等级</label><input value="${grade(a.score)}" disabled></div>
+      <div class="field full"><label>评语</label><textarea rows="3" disabled>${esc(a.comment)}</textarea></div>
+    </div>`);
+}
+
+/* ============ 成绩管理 ============ */
+let scoreFilter={kw:"",exam:"全部"};
+reg("score","成绩管理",()=>{
+  const done=DB.answers.filter(a=>a.status==="已批改");
+  const list=done.filter(a=>(!scoreFilter.kw||a.student.includes(scoreFilter.kw))&&(scoreFilter.exam==="全部"||a.exam===scoreFilter.exam));
+  const exams=[...new Set(DB.answers.map(a=>a.exam))];
+  return `
+  <div class="page-head"><h2>成绩管理</h2></div>
+  <div class="card panel">
+    <div class="panel-head">
+      <div class="toolbar"><input value="${esc(scoreFilter.kw)}" oninput="scoreFilter.kw=this.value;nav('score')">
+      <select onchange="scoreFilter.exam=this.value;nav('score')"><option>全部任务</option>${exams.map(e=>`<option ${scoreFilter.exam===e?"selected":""}>${esc(e)}</option>`).join("")}</select></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="exportScores()">导出成绩 CSV</button>
+        ${canWrite()?`<button class="btn btn-ghost btn-sm" onclick="importScores()">导入成绩 CSV</button>`:""}
+      </div>
+    </div>
+    <table><colgroup><col style="width:12%"><col style="width:18%"><col style="width:24%"><col style="width:13%"><col style="width:13%"><col style="width:20%"></colgroup>
+    <thead><tr><th>答卷号</th><th>学员</th><th>任务</th><th>总分</th><th>等级</th><th>发布状态 / 操作</th></tr></thead>
+    <tbody>${list.length?list.map(a=>`<tr><td>${a.no}</td><td>${esc(a.student)}</td><td>${esc(a.exam)}</td><td><b>${a.score}</b></td><td>${gradeBadge(grade(a.score))}</td>
+      <td>${a.publish?'<span class="badge badge-green">已发布</span>':'<span class="badge badge-gray">未发布</span>'} ${canWrite()?`<span class="link" onclick="togglePublish('${a.no}')">${a.publish?"撤回发布":"发布"}</span>`:""}</td></tr>`).join(""):`<tr><td colspan="6" class="empty">暂无已批改成绩</td></tr>`}</tbody></table>
+  </div>`;
+});
+async function togglePublish(no){
+  if(!guestGuard("score-publish","发布成绩")) return;
+  try{
+    await api("PUT","/api/answers/"+no+"/publish");
+    await reload(["answers"]);
+    toast("发布状态已更新"); nav("score");
+  }catch(e){ toast(e.message); }
+}
+function exportScores(){
+  const list=DB.answers.filter(a=>a.status==="已批改"&&(!scoreFilter.kw||a.student.includes(scoreFilter.kw))&&(scoreFilter.exam==="全部"||a.exam===scoreFilter.exam));
+  downloadCSV("成绩档案.csv",[["答卷号","学员","任务","总分","等级","发布"],...list.map(a=>[a.no,a.student,a.exam,a.score,grade(a.score),a.publish?"已发布":"未发布"])]);
+  toast("成绩已导出");
+}
+/* 成绩导入：表头 → 答卷号（或 学员+任务）、客观分、主观分、评语 */
+function importScores(){
+  if(!guestGuard("score-import","导入成绩")) return;
+  pickCSV(async rows=>{
+    const list=csvObjects(rows),snapshot=DB.answers.slice();
+    if(!list.length){ toast("CSV 中没有数据行"); return; }
+    let ok=0,fail=0;
+    for(const o of list){
+      const no=csvVal(o,["答卷号","no"]);
+      let a=no?snapshot.find(x=>x.no===no):null;
+      if(!a){
+        const student=csvVal(o,["学员","姓名","student"]),exam=csvVal(o,["任务","所属任务","exam"]);
+        if(student&&exam) a=snapshot.find(x=>x.student===student&&x.exam===exam);
+      }
+      if(!a){ fail++; continue; }
+      const objRaw=parseInt(csvVal(o,["客观分","objective"])),subRaw=parseInt(csvVal(o,["主观分","subjective"]));
+      const hasObj=Number.isFinite(objRaw),hasSub=Number.isFinite(subRaw);
+      if(!hasObj&&!hasSub){ fail++; continue; }
+      try{
+        await api("PUT","/api/answers/"+a.no,{
+          objective:hasObj?objRaw:a.objective,
+          subjective:hasSub?subRaw:a.subjective,
+          comment:csvVal(o,["评语","comment"])||a.comment||""
+        });
+        ok++;
+      }catch(e){ fail++; }
+    }
+    await reload(["answers","overview"]);
+    importDone("成绩",ok,fail,()=>nav("score"));
+  });
+}
+
+/* ============ 证书模板 ============ */
+reg("cert-template","证书模板",()=>`
+  <div class="page-head"><h2>证书模板</h2></div>
+  <div class="panel-head"><button class="btn btn-primary btn-sm" onclick="tplForm()">+ 新建模板</button></div>
+  <div id="tpl-grid">
+    ${DB.certTpl.map(t=>`
+    <div class="card panel" style="margin:0">
+      <div style="height:110px;border-radius:10px;background:${t.color};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>
+        <div style="font-weight:600">${esc(t.name)}</div>
+        <div style="font-size:11px;opacity:.85">在线学习管理系统 · 结业证书</div>
+      </div>
+      <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between">
+        <div>${t.def?'<span class="badge badge-amber">默认模板</span>':'<span class="badge badge-gray">普通</span>'}</div>
+        <div style="display:flex;gap:10px">
+          <span class="link" onclick="tplForm('${t.id}')">编辑</span>
+          ${t.def?"":`<span class="link" onclick="setDefault('${t.id}')">设为默认</span>`}
+          <span class="link danger" onclick="delTpl('${t.id}')">删除</span>
+        </div>
+      </div>
+    </div>`).join("")}
+  </div>`);
+function tplForm(id){
+  const t=id?DB.certTpl.find(x=>x.id===id):{name:"",color:"#1f6f8b"};
+  openModal(id?"编辑模板":"新建模板",`
+    <div class="form-grid">
+      <div class="field"><label>模板名称</label><input id="t-name" value="${esc(t.name)}"></div>
+      <div class="field"><label>主色调</label><select id="t-color"><option value="#1f6f8b" ${t.color==="#1f6f8b"?"selected":""}>青蓝</option><option value="#3d7bc4" ${t.color==="#3d7bc4"?"selected":""}>深蓝</option><option value="#2e8b6f" ${t.color==="#2e8b6f"?"selected":""}>墨绿</option><option value="#c8862a" ${t.color==="#c8862a"?"selected":""}>琥珀</option></select></div>
+    </div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveTpl('${id||""}')">保存</button>`);
+}
+async function saveTpl(id){
+  if(!guestGuard("tpl-save","保存证书模板")) return;
+  const name=document.getElementById("t-name").value.trim(),color=document.getElementById("t-color").value;
+  if(!name){ toast("请填写模板名称"); return; }
+  try{
+    if(id) await api("PUT","/api/cert-tpl/"+id,{name,color});
+    else await api("POST","/api/cert-tpl",{name,color});
+    await reload(["certTpl"]);
+    closeModal(); toast("模板已保存"); nav("cert-template");
+  }catch(e){ toast(e.message); }
+}
+async function setDefault(id){
+  try{
+    await api("PUT","/api/cert-tpl/"+id+"/default");
+    await reload(["certTpl"]);
+    toast("已设为默认模板"); nav("cert-template");
+  }catch(e){ toast(e.message); }
+}
+async function delTpl(id){
+  if(!guestGuard("tpl-del","删除证书模板")) return;
+  if(!confirm("确认删除该模板？"))return;
+  try{ await api("DELETE","/api/cert-tpl/"+id); await reload(["certTpl"]); nav("cert-template"); }catch(e){ toast(e.message); }
+}
+
+/* ============ 颁发证书 ============ */
+reg("cert-issue","颁发证书",()=>{
+  const students=[...new Set(DB.reports.map(r=>r.student))];
+  const defaultTpl=DB.certTpl.find(t=>t.def)||DB.certTpl[0];
+  return `
+  <div class="page-head"><h2>颁发证书</h2></div>
+  <div class="two-col">
+    <div class="card panel">
+      <div class="panel-head"><h3>颁发证书</h3></div>
+      <div class="form-grid">
+        <div class="field"><label>选择学员</label><select id="c-student">${students.map(s=>`<option>${esc(s)}</option>`).join("")}</select></div>
+        <div class="field"><label>证书模板</label><select id="c-type">${DB.certTpl.map(t=>`<option ${t.id===defaultTpl.id?"selected":""}>${esc(t.name)}</option>`).join("")}</select></div>
+      </div>
+      <div style="margin-top:16px"><button class="btn btn-primary" onclick="issueCert()">审核通过并颁发</button></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>已颁证书台账（${DB.certs.length}）</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-ghost btn-sm" onclick="exportCerts()">导出 CSV</button>
+          ${canWrite()?`<button class="btn btn-ghost btn-sm" onclick="importCerts()">导入 CSV</button>`:""}
+        </div>
+      </div>
+      <table><colgroup><col style="width:34%"><col style="width:34%"><col style="width:32%"></colgroup>
+      <thead><tr><th>证书编号</th><th>学员</th><th>颁发时间</th></tr></thead>
+      <tbody>${DB.certs.map(c=>`<tr><td>${c.no}</td><td>${esc(c.student)}</td><td class="sub">${c.time}</td></tr>`).join("")}</tbody></table>
+    </div>
+  </div>`;
+});
+async function issueCert(){
+  if(!guestGuard("cert-issue","颁发证书")) return;
+  const student=document.getElementById("c-student").value,type=document.getElementById("c-type").value;
+  try{
+    const r=await api("POST","/api/certs",{student,type});
+    await reload(["certs","overview"]);
+    toast("证书已颁发："+r.no); nav("cert-issue");
+  }catch(e){ toast(e.message); }
+}
+/* 证书台账导入导出：表头 → 学员、证书类型 */
+function exportCerts(){
+  downloadCSV("证书台账.csv",[["证书编号","学员","证书类型","颁发时间"],...DB.certs.map(c=>[c.no,c.student,c.type,c.time])]);
+  toast("证书台账已导出");
+}
+function importCerts(){
+  if(!guestGuard("cert-import","批量颁发证书")) return;
+  pickCSV(async rows=>{
+    const list=csvObjects(rows);
+    if(!list.length){ toast("CSV 中没有数据行"); return; }
+    let ok=0,fail=0;
+    for(const o of list){
+      const student=csvVal(o,["学员","student"]);
+      if(!student){ fail++; continue; }
+      try{
+        await api("POST","/api/certs",{student,type:csvVal(o,["证书类型","模板","type"])||"结业证书·经典版"});
+        ok++;
+      }catch(e){ fail++; }
+    }
+    await reload(["certs","overview"]);
+    importDone("证书",ok,fail,()=>nav("cert-issue"));
+  });
+}
+
+/* ============ 作业考试列表 ============ */
+reg("exam-list","作业考试列表",()=>`
+  <div class="page-head"><h2>作业考试列表</h2></div>
+  <div class="card panel">
+    <div class="panel-head"><div></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="exportExams()">导出 CSV</button>
+        ${canWrite()?`<button class="btn btn-ghost btn-sm" onclick="importExams()">导入 CSV</button>`:""}
+      </div>
+    </div>
+    <table><colgroup><col style="width:14%"><col style="width:30%"><col style="width:10%"><col style="width:20%"><col style="width:16%"><col style="width:10%"></colgroup>
+    <thead><tr><th>编号</th><th>任务名称</th><th>类型</th><th>截止时间</th><th>提交进度</th><th>状态 / 操作</th></tr></thead>
+    <tbody>${DB.exams.map(e=>`<tr><td>${e.id}</td><td><div>${esc(e.name)}</div>${e.note?`<div class="sub">${esc(e.note)}</div>`:""}${e.file_url?`<div class="sub"><a href="${esc(e.file_url)}" target="_blank" download>📎 ${esc(e.file_name||"题目附件")}</a></div>`:""}</td><td><span class="badge badge-blue">${e.type}</span><div style="margin-top:4px">${paperBadge(examPaperOf(e))}</div></td><td class="sub">${e.deadline}</td>
+      <td><div style="display:flex;align-items:center;gap:10px"><div class="progress" style="flex:1"><i style="width:${e.total?Math.round(e.submit/e.total*100):0}%"></i></div><span class="sub">${e.submit}/${e.total}</span></div></td>
+      <td>${statusBadge(e.status)} <span class="link danger" onclick="delExam('${e.id}')">删除</span></td></tr>`).join("")}</tbody></table>
+  </div>`);
+async function delExam(id){
+  if(!guestGuard("exam-del","删除作业任务")) return;
+  if(!confirm("确认删除该任务？"))return;
+  try{ await api("DELETE","/api/exams/"+id); await reload(["exams"]); toast("任务已删除"); nav("exam-list"); }catch(e){ toast(e.message); }
+}
+/* 作业任务导入导出：表头 → 任务名称、类型、题目构成、截止时间、题目总数、说明 */
+function exportExams(){
+  downloadCSV("作业考试列表.csv",[["编号","任务名称","类型","题目构成","截止时间","已提交","总人数","状态","说明"],...DB.exams.map(e=>[e.id,e.name,e.type,examPaperOf(e),e.deadline,e.submit,e.total,e.status,e.note||""])]);
+  toast("作业任务已导出");
+}
+function importExams(){
+  if(!guestGuard("exam-import","导入作业任务")) return;
+  pickCSV(async rows=>{
+    const list=csvObjects(rows);
+    if(!list.length){ toast("CSV 中没有数据行"); return; }
+    let ok=0,fail=0;
+    for(const o of list){
+      const name=csvVal(o,["任务名称","名称","name"]);
+      if(!name){ fail++; continue; }
+      const type=csvVal(o,["类型","type"]);
+      const paper=csvVal(o,["题目构成","题型","paper"]);
+      try{
+        await api("POST","/api/exams",{name,type:["测验","作业","考试"].includes(type)?type:"作业",
+          paper:["纯客观题","客观+主观","纯主观题"].includes(paper)?paper:"客观+主观",
+          deadline:csvVal(o,["截止时间","deadline"]),
+          total:parseInt(csvVal(o,["题目总数","题量","total"]))||120,
+          note:csvVal(o,["说明","作业说明","note"]),file_url:"",file_name:""});
+        ok++;
+      }catch(e){ fail++; }
+    }
+    await reload(["exams"]);
+    importDone("作业任务",ok,fail,()=>nav("exam-list"));
+  });
+}
+
+/* ============ 发布作业考试 ============ */
+let examFile={url:"",name:"",size:0,kind:""};
+reg("exam-publish","发布作业考试",()=>`
+  <div class="page-head"><h2>发布作业考试</h2></div>
+  <div class="card panel" style="max-width:680px">
+    <div class="form-grid">
+      <div class="field full"><label>任务名称</label><input id="x-name"></div>
+      <div class="field"><label>任务类型</label><select id="x-type"><option>测验</option><option>作业</option><option>考试</option></select></div>
+      <div class="field"><label>题目构成</label><select id="x-paper" onchange="renderPaperTip()"><option>客观+主观</option><option>纯客观题</option><option>纯主观题</option></select></div>
+      <div class="field"><label>题目总数</label><input type="number" id="x-total" value="120"></div>
+      <div class="field"><label>截止日期</label><input type="date" id="x-deadline"></div>
+      <div class="field"><label>开放对象</label><select><option>全体班级</option><option>指定培训班</option></select></div>
+      <div class="field full"><label>作业说明 / 题目要求</label><textarea id="x-note" rows="3" placeholder="请输入作业说明 / 题目要求"></textarea></div>
+      <div class="field full">
+        <label>题目附件（图片 / 文档 / 音频）</label>
+        <input type="file" id="x-file" accept="image/*,.pdf,.zip,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,audio/*,.mp3,.wav,.m4a,.aac" hidden>
+        <div class="browse-box" id="exam-box" onclick="pickExamFile()">
+          <div class="bb-icon">${ICONS.file}</div>
+          <div class="bb-placeholder" id="exam-box-ph">点击浏览上传题目附件（选填）</div>
+          <button type="button" class="btn btn-ghost btn-sm bb-upload">浏览</button>
+        </div>
+        <div id="exam-file-info" class="sub" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px"><button class="btn btn-primary" onclick="publishExam()">发布任务</button><button class="btn btn-ghost" onclick="saveDraft()">存为草稿</button></div>
+  </div>`);
+function renderExamFile(){
+  const box=document.getElementById("exam-box"); if(!box) return;
+  if(examFile.url){
+    box.innerHTML=`<div class="bb-icon">${ICONS.file}</div><div style="flex:1"><div class="bb-file">${esc(examFile.name)}</div><div class="bb-meta">${formatSize(examFile.size)} · ${esc(examFile.kind||"file")}</div></div><span class="bb-remove" onclick="clearExamFile()">移除</span>`;
+  }else{
+    box.innerHTML=`<div class="bb-icon">${ICONS.file}</div><div class="bb-placeholder" id="exam-box-ph">点击浏览上传题目附件（选填）</div><button type="button" class="btn btn-ghost btn-sm bb-upload">浏览</button>`;
+  }
+}
+async function pickExamFile(){
+  const input=document.getElementById("x-file");
+  input.click();
+  input.onchange=async()=>{
+    const f=input.files&&input.files[0]; if(!f) return;
+    if(f.type.startsWith("video/")){ toast("题目附件不支持视频，请上传图片 / 文档 / 音频"); input.value=""; return; }
+    if(f.size>20*1024*1024){ toast("附件大小不能超过 20MB"); input.value=""; return; }
+    const box=document.getElementById("exam-box");
+    const btn=box.querySelector(".bb-upload"); if(btn){btn.disabled=true;btn.textContent="上传中…";}
+    try{
+      const res=await uploadFile(f);
+      examFile={url:res.url,name:res.name,size:res.size,kind:res.kind||"file"};
+      renderExamFile(); browseClearError("exam-box","exam-box-ph");
+      toast("附件已上传，发布后生效");
+    }catch(e){ toast(e.message); input.value=""; }
+    finally{ if(btn){btn.disabled=false;btn.textContent="浏览";} }
+  };
+}
+function clearExamFile(){
+  examFile={url:"",name:"",size:0,kind:""};
+  const i=document.getElementById("x-file"); if(i) i.value="";
+  renderExamFile();
+}
+// 发布页题型说明：随下拉切换提示自动判分 / 人工批改的范围
+function renderPaperTip(){
+  const sel=document.getElementById("x-paper"),tip=document.getElementById("paper-tip");
+  if(!sel||!tip) return;
+  const map={
+    "纯客观题":"纯客观题：学员提交后系统直接自动评分，不会出现在待批改队列。",
+    "客观+主观":"客观+主观：客观题提交后自动判分，主观题进入待批队列交给教师。",
+    "纯主观题":"纯主观题：全部答卷都进入待批队列，由教师逐份批改。"
+  };
+  tip.innerHTML=`<div class="sub">${map[sel.value]||""}</div>`;
+}
+async function publishExam(){
+  if(!guestGuard("exam-publish","发布作业任务")) return;
+  const name=document.getElementById("x-name").value.trim(); if(!name){ toast("请填写任务名称"); return; }
+  try{
+    await api("POST","/api/exams",{name,type:document.getElementById("x-type").value,paper:document.getElementById("x-paper").value,deadline:document.getElementById("x-deadline").value+" 23:59",total:parseInt(document.getElementById("x-total").value)||120,note:(document.getElementById("x-note").value||"").trim(),file_url:examFile.url,file_name:examFile.name});
+    await reload(["exams"]);
+    examFile={url:"",name:"",size:0,kind:""};
+    toast("任务已发布"); nav("exam-publish");
+  }catch(e){ toast(e.message); }
+}
+
+/* ============ 提交作业（文字作答 + 多附件） ============ */
+let submitFiles=[];
+function examPaperOf(e){ return (e&&e.paper)||"客观+主观"; }
+function paperBadge(p){
+  const cls=p==="纯客观题"?"badge-green":p==="纯主观题"?"badge-amber":"badge-blue";
+  return `<span class="badge ${cls}">${p}</span>`;
+}
+function examInfoHTML(e){
+  if(!e) return "";
+  const p=examPaperOf(e);
+  return `<label>题目构成 / 任务说明</label><div class="card" style="padding:12px;background:#fafcfd">
+    <div>${paperBadge(p)}</div>
+    ${e.note?`<div style="margin-top:6px">${esc(e.note)}</div>`:""}
+    ${e.file_url?`<div style="margin-top:6px"><a href="${esc(e.file_url)}" target="_blank" download>📎 下载题目附件：${esc(e.file_name||"附件")}</a></div>`:""}
+  </div>`;
+}
+function renderExamInfo(){
+  const box=document.getElementById("exam-info"),sel=document.getElementById("s-exam");
+  if(!box||!sel) return;
+  box.innerHTML=examInfoHTML(DB.exams.find(x=>x.name===sel.value));
+}
+reg("answer-submit","提交作业",()=>{
+  const exams=DB.exams.map(e=>e.name);
+  const defaultName=currentUser?currentUser.name:"";
+  const first=DB.exams.find(e=>e.name===(exams[0]||""));
+  return `
+  <div class="page-head"><h2>提交作业</h2></div>
+  <div class="card panel" style="max-width:640px">
+    <div class="form-grid">
+      <div class="field"><label>学员姓名</label><input id="s-name" value="${esc(defaultName)}"></div>
+      <div class="field"><label>所属任务</label><select id="s-exam" onchange="renderExamInfo()">${exams.length?exams.map(n=>`<option>${esc(n)}</option>`).join(""):"<option>暂无任务</option>"}</select></div>
+      <div class="field full" id="exam-info">${examInfoHTML(first)}</div>
+      <div class="field full">
+        <label>文字作答内容</label>
+        <textarea id="s-content" rows="4" placeholder="输入文字作答"></textarea>
+      </div>
+      <div class="field full">
+        <label>作业附件（视频 / 图片 / 文档 / 音频，可多选，最多 6 个）</label>
+        <input type="file" id="s-video" accept="video/*,image/*,.pdf,.zip,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,audio/*,.mp3,.wav,.m4a,.aac" multiple hidden>
+        <div class="browse-box" id="submit-box" onclick="pickSubmitVideo()">
+          <div class="bb-icon">${ICONS.file}</div>
+          <div class="bb-placeholder" id="submit-box-ph"></div>
+          <button type="button" class="btn btn-ghost btn-sm bb-upload">浏览</button>
+        </div>
+        <div id="s-video-info" class="sub" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-primary" onclick="submitAnswerVideo()">提交作业</button>
+    </div>
+  </div>`;
+});
+function renderSubmitBrowse(){
+  const box=document.getElementById("submit-box"); if(!box) return;
+  if(submitFiles.length){
+    box.onclick=null; // 已有附件时整框不再触发选择，避免与"继续添加"按钮冲突
+    box.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;gap:10px">
+      ${submitFiles.map((f,i)=>`<div style="display:flex;align-items:center;gap:10px"><div class="bb-icon">${ICONS.file}</div><div style="flex:1;min-width:0"><div class="bb-file">${esc(f.name)}</div><div class="bb-meta">${formatSize(f.size)} · ${esc(f.kind||"file")}</div></div><span class="bb-remove" onclick="removeSubmitFile(${i})">移除</span></div>`).join("")}
+    </div><button type="button" class="btn btn-ghost btn-sm bb-upload" onclick="pickSubmitVideo()">继续添加</button>`;
+  }else{
+    box.onclick=()=>pickSubmitVideo();
+    box.innerHTML=`<div class="bb-icon">${ICONS.file}</div><div class="bb-placeholder" id="submit-box-ph">点击浏览上传附件（可多选）</div><button type="button" class="btn btn-ghost btn-sm bb-upload">浏览</button>`;
+  }
+}
+async function pickSubmitVideo(){
+  const input=document.getElementById("s-video");
+  input.click();
+  input.onchange=async()=>{
+    const files=[...(input.files||[])];
+    if(!files.length) return;
+    const room=6-submitFiles.length;
+    if(room<=0){ toast("最多上传 6 个附件，请先移除部分文件"); input.value=""; return; }
+    if(files.length>room) toast("最多上传 6 个附件，本次仅处理前 "+room+" 个");
+    const box=document.getElementById("submit-box");
+    const btn=box.querySelector(".bb-upload"); if(btn){btn.disabled=true;btn.textContent="上传中…";}
+    let ok=0;
+    for(const f of files.slice(0,room)){
+      const isVideo=f.type.startsWith("video/");
+      const limit=isVideo?200*1024*1024:20*1024*1024;
+      if(f.size>limit){ toast((isVideo?"视频":"图片 / 文档 / 音频")+"「"+f.name+"」超过大小限制"); continue; }
+      try{
+        const res=isVideo?await uploadVideo(f):await uploadFile(f);
+        submitFiles.push({url:res.url,name:res.name,size:res.size,kind:res.kind||(isVideo?"video":"file")});
+        ok++;
+        renderSubmitBrowse();
+      }catch(e){ toast("「"+f.name+"」上传失败："+e.message); }
+    }
+    input.value="";
+    if(btn){btn.disabled=false;btn.textContent="浏览";}
+    if(ok) toast("已上传 "+ok+" 个附件，提交后生效");
+  };
+}
+function removeSubmitFile(i){ submitFiles.splice(i,1); renderSubmitBrowse(); }
+async function submitAnswerVideo(){
+  if(!guestGuard("answer-submit","提交作业")) return;
+  const student=document.getElementById("s-name").value.trim();
+  const exam=document.getElementById("s-exam").value;
+  const content=document.getElementById("s-content").value.trim();
+  if(!student){ toast("请填写学员姓名"); return; }
+  if(!exam||exam==="暂无任务"){ toast("暂无可选作业任务"); return; }
+  if(!content&&!submitFiles.length){ browseError("submit-box","submit-box-ph","未选择附件"); toast("请填写文字作答或上传附件"); return; }
+  try{
+    const r=await api("POST","/api/answers/submit",{student,exam,content,files:submitFiles});
+    await reload(["answers","overview"]);
+    submitFiles=[];
+    renderSubmitBrowse();
+    // 按题目构成反馈批改方式：纯客观题已由系统直接评完，不进入待批队列
+    if(r&&r.auto) toast("提交成功，系统已自动评分："+r.objective+" 分（无需教师批改）");
+    else if(r&&r.paper==="客观+主观") toast("提交成功，客观题已自动判分，主观题等待教师批改");
+    else toast("作业已提交，等待教师批改");
+    nav("answer-list");
+  }catch(e){ toast(e.message); }
+}
+
+/* ============ 答卷列表 ============ */
+let ansFilter={kw:"",status:"全部"};
+reg("answer-list","答卷列表",()=>{
+  const list=DB.answers.filter(a=>(!ansFilter.kw||a.student.includes(ansFilter.kw)||a.no.includes(ansFilter.kw))&&(ansFilter.status==="全部"||a.status===ansFilter.status));
+  return `
+  <div class="page-head"><h2>答卷列表</h2></div>
+  <div class="card panel">
+    <div class="panel-head"><div class="toolbar"><input value="${esc(ansFilter.kw)}" oninput="ansFilter.kw=this.value;nav('answer-list')">
+      <select onchange="ansFilter.status=this.value;nav('answer-list')"><option>全部状态</option><option>待批改</option><option>已批改</option></select></div>
+      <button class="btn btn-ghost btn-sm" onclick="exportAnswers()">导出 CSV</button>
+    </div>
+    <table><colgroup><col style="width:13%"><col style="width:17%"><col style="width:27%"><col style="width:18%"><col style="width:13%"><col style="width:12%"></colgroup>
+    <thead><tr><th>答卷号</th><th>学员</th><th>任务</th><th>提交时间</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>${list.map(a=>`<tr><td>${a.no}</td><td>${esc(a.student)}</td><td>${esc(a.exam)}${a.content?' <span class="badge badge-blue">文字</span>':""}${a.files&&a.files.length?` <span class="badge badge-blue">附件 ${a.files.length}</span>`:""}</td><td class="sub">${a.time}</td><td>${statusBadge(a.status)}</td><td><span class="link" onclick="openDetail('${a.no}')">查看详情</span></td></tr>`).join("")}</tbody></table>
+  </div>`;
+});
+function openDetail(no){ location.hash="#answer-detail"; currentKey="answer-detail"; detailNo=no; nav("answer-detail"); }
+/* 答卷列表导出（按当前筛选） */
+function exportAnswers(){
+  const list=DB.answers.filter(a=>(!ansFilter.kw||a.student.includes(ansFilter.kw)||a.no.includes(ansFilter.kw))&&(ansFilter.status==="全部"||a.status===ansFilter.status));
+  downloadCSV("答卷列表.csv",[["答卷号","学员","任务","提交时间","状态","客观分","主观分","总分","文字作答","附件数"],...list.map(a=>[a.no,a.student,a.exam,a.time,a.status,a.objective,a.subjective,a.score,a.content||"",(a.files||[]).length])]);
+  toast("答卷列表已导出");
+}
+
+/* ============ 答卷详情 ============ */
+let detailNo=DB.answers[0]?DB.answers[0].no:"";
+reg("answer-detail","答卷详情",()=>{
+  const a=DB.answers.find(x=>x.no===detailNo)||DB.answers[0]; if(!a)return `<div class="empty">暂无答卷</div>`;
+  return `
+  <div class="page-head"><h2>答卷详情 · ${a.no}</h2></div>
+  <div class="two-col">
+    <div class="card panel">
+      <div class="panel-head"><h3>作答内容</h3></div>
+      <div class="list-row"><div class="avatar-sm">${esc(a.student.charAt(0))}</div><div><div style="font-weight:600">${esc(a.student)}</div><div class="sub">${esc(a.exam)} · 提交于 ${a.time}</div></div></div>
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="padding:14px;background:#fafcfd"><div class="sub" style="margin-bottom:6px">一、客观题（选择 / 判断）</div><div>作答完整，客观题得分 <b>${a.objective}</b> 分</div></div>
+        <div class="card" style="padding:14px;background:#fafcfd"><div class="sub" style="margin-bottom:6px">二、主观题（简答 / 编程）</div><div>${examPaperOf(DB.exams.find(x=>x.name===a.exam))==="纯客观题"?"本题无主观题，系统已自动批改":a.status==="已批改"?"作答要点已评阅，得分 "+a.subjective+" 分":"待教师评阅主观题"}</div></div>
+        ${a.content?`<div class="card" style="padding:14px;background:#fafcfd"><div class="sub" style="margin-bottom:6px">三、文字作答</div><div style="white-space:pre-wrap">${esc(a.content)}</div></div>`:""}
+        ${a.video_url?`<div class="card" style="padding:14px;background:#fafcfd"><div class="sub" style="margin-bottom:6px">作业作品</div>${mediaPlayer(a.video_url)}<div class="sub" style="margin-top:6px">${esc(a.video_name||"")}</div></div>`:""}
+        ${a.files&&a.files.length?`<div class="card" style="padding:14px;background:#fafcfd"><div class="sub" style="margin-bottom:6px">作业附件（${a.files.length}）</div><div>${a.files.map((f,i)=>`<span class="link" onclick="openAnswerFile('${a.no}',${i})">📎 ${esc(f.name||"附件")}</span>`).join("　")}</div></div>`:""}
+      </div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>评分结果</h3></div>
+      <div class="cards stat-cards" style="grid-template-columns:1fr 1fr">
+        <div class="stat" style="padding:12px"><div class="label">客观分</div><div class="num" style="font-size:20px">${a.objective}</div></div>
+        <div class="stat" style="padding:12px"><div class="label">主观分</div><div class="num" style="font-size:20px">${a.subjective||"—"}</div></div>
+      </div>
+      <div style="text-align:center;padding:16px 0"><div class="sub">总分</div><div style="font-size:34px;font-weight:700;color:var(--primary)">${a.status==="已批改"?a.score:"—"}</div><div style="margin-top:6px">${a.status==="已批改"?gradeBadge(grade(a.score)):""}</div></div>
+      <div class="field"><label>教师评语</label><textarea rows="4" disabled>${esc(a.comment)||"暂无评语"}</textarea></div>
+    </div>
+  </div>`;
+});
+
+/* ============ 线上监考台 ============ */
+reg("proctor","线上监考台",()=>{
+  const cams=DB.reports.slice(0,6).map((r,i)=>({name:r.student,alarm:i===4}));
+  return `
+  <div class="page-head"><h2>线上监考台</h2></div>
+  <!-- 直播 / 监考传输协议：WebRTC（底层 UDP 传输，STUN 打洞 + RTP 封装），兼容主流浏览器；
+       预留 WebRTC 信令 / 媒体服务接入位（见 openRtcSession() 钩子），浏览器网页无法直接收发裸 UDP。 -->
+  <div class="protocol-note"><b>传输协议：</b>直播 / 监考采用 <b>WebRTC</b>（底层基于 UDP 传输，经 STUN 打洞、RTP 封装），兼容 Chrome / Edge / Firefox / Safari 等主流浏览器。</div>
+  <div class="cards stat-cards" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card stat"><div class="label">在考人数</div><div class="num">${cams.length}</div></div>
+    <div class="card stat"><div class="label">告警学员</div><div class="num" style="color:var(--red)">${cams.filter(c=>c.alarm).length}</div></div>
+    <div class="card stat"><div class="label">本场考试</div><div class="num" style="font-size:18px">${esc(DB.exams.find(e=>e.status==="进行中")?.name||"进行中任务")}</div></div>
+  </div>
+  <div class="proctor-grid">
+    ${cams.map(c=>`<div class="cam"><div class="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></div>
+      <div class="meta"><span>${esc(c.name)}</span>${c.alarm?'<span class="badge badge-red">告警</span>':'<span class="badge badge-green">正常</span>'}</div></div>`).join("")}
+  </div>`;
+});
+
+/* ============ 培训班列表 ============ */
+reg("class-list","培训班列表",()=>{
+  if(!canWrite()){
+    return `<div class="page-head"><h2>我的班级</h2></div>
+      <div class="card panel"><div id="pc-my-class"><div class="empty">加载中…</div></div></div>`;
+  }
+  return `
+  <div class="page-head"><h2>培训班列表</h2></div>
+  <div class="card panel">
+    <div class="panel-head">
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-ghost btn-sm" onclick="exportClasses()">导出 CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="importClasses()">导入 CSV</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="pcOpenAddMember()">＋ 拉学生进班</button>
+        <button class="btn btn-primary btn-sm" onclick="nav('class-new')">+ 新建培训班</button>
+      </div>
+    </div>
+    <table><colgroup><col style="width:12%"><col style="width:30%"><col style="width:13%"><col style="width:10%"><col style="width:15%"><col style="width:10%"><col style="width:10%"></colgroup>
+    <thead><tr><th>编号</th><th>班级名称</th><th>负责教师</th><th>学员数</th><th>学习进度</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>${DB.classes.map(c=>`<tr><td>${c.id}</td><td>${esc(c.name)}</td><td>${esc(c.teacher)}</td><td>${c.students}</td>
+      <td><div style="display:flex;align-items:center;gap:10px"><div class="progress" style="flex:1"><i style="width:${c.progress}%"></i></div><span class="sub">${c.progress}%</span></div></td><td>${statusBadge(c.status)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="pcClassMembers('${esc(c.name)}')">成员</button></td></tr>`).join("")}</tbody></table>
+  </div>`;
+});
+
+/* ============ 新建培训班 ============ */
+reg("class-new","新建培训班",()=>`
+  <div class="page-head"><h2>新建培训班</h2></div>
+  <div class="card panel" style="max-width:680px">
+    <div class="form-grid">
+      <div class="field full"><label>班级名称</label><input id="cl-name"></div>
+      <div class="field"><label>负责教师</label><input id="cl-teacher"></div>
+      <div class="field"><label>招生人数</label><input type="number" id="cl-students" value="30"></div>
+      <div class="field"><label>培训周期（周）</label><input type="number" id="cl-weeks" value="10"></div>
+      <div class="field"><label>开班形式</label><select><option>线上直播</option><option>录播 + 答疑</option><option>混合式</option></select></div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px"><button class="btn btn-primary" onclick="createClass()">创建培训班</button><button class="btn btn-ghost" onclick="nav('class-list')">返回列表</button></div>
+  </div>`);
+async function createClass(){
+  if(!guestGuard("class-new","创建培训班")) return;
+  const name=document.getElementById("cl-name").value.trim(); if(!name){ toast("请填写班级名称"); return; }
+  try{
+    await api("POST","/api/classes",{name,teacher:document.getElementById("cl-teacher").value.trim()||"待定",students:parseInt(document.getElementById("cl-students").value)||30,weeks:parseInt(document.getElementById("cl-weeks").value)||10});
+    await reload(["classes"]);
+    toast("培训班已创建"); nav("class-list");
+  }catch(e){ toast(e.message); }
+}
+/* 班级成员：教师拉学生进班（无需购课）；学生查看我的班级 */
+async function pcRenderMyClass(){
+  const box=document.getElementById("pc-my-class"); if(!box) return;
+  if(!currentUser){ box.innerHTML=`<div class="empty">还未加入班级</div>`; return; }
+  try{
+    const [invited,bought]=await Promise.all([
+      api("GET","/api/class-members?student="+encodeURIComponent(currentUser.name)),
+      api("GET","/api/products/bought?name="+encodeURIComponent(currentUser.name))
+    ]);
+    const map={};
+    (bought||[]).forEach(p=>{ const g=(p.group_type||"").trim(); if(!g) return; if(!map[g]) map[g]={name:g,teacher:p.teacher,courses:0}; map[g].courses+=1; });
+    (invited||[]).forEach(m=>{ if(!map[m.class_name]) map[m.class_name]={name:m.class_name,teacher:m.teacher||"",courses:0,invited:true}; else map[m.class_name].invited=true; });
+    const list=Object.values(map);
+    box.innerHTML=list.length?list.map(c=>`<div class="list-row"><div style="flex:1"><div style="font-weight:600">${esc(c.name)}</div><div class="sub">${esc(c.teacher)}${c.courses?" · "+c.courses+" 门课程":""}${c.invited?" · 老师邀请加入":""}</div></div></div>`).join(""):`<div class="empty">还未加入班级</div>`;
+  }catch(e){ box.innerHTML=`<div class="empty">还未加入班级</div>`; }
+}
+async function pcOpenAddMember(){
+  const classes=(DB.classes||[]).map(c=>c.name);
+  try{ const products=await api("GET","/api/products"); (products||[]).forEach(p=>{ const g=(p.group_type||"").trim(); if(g&&!classes.includes(g)) classes.push(g); }); }catch(e){}
+  const students=(DB.users||[]).filter(u=>["学生","企业学员"].includes(u.role)&&u.status!=="停用");
+  openModal("拉学生进班",`
+    <div class="form-grid">
+      <div class="field full"><label>选择班级</label><select id="cm-class">${classes.map(n=>`<option>${esc(n)}</option>`).join("")||`<option value="">暂无班级</option>`}</select></div>
+      <div class="field full"><label>选择学生（可多选）</label>
+        <div style="max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+          ${students.length?students.map(u=>`<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" class="cm-student" value="${esc(u.name)}" style="width:auto"> <span>${esc(u.name)}</span><span class="sub">· ${esc(u.role)} · ${esc(u.dept||"—")}</span></label>`).join(""):`<div class="sub">暂无可选学生</div>`}
+        </div>
+      </div>
+    </div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="pcSaveAddMember()">加入班级</button>`);
+}
+async function pcSaveAddMember(){
+  const clsEl=document.getElementById("cm-class");
+  const className=clsEl?clsEl.value:"";
+  if(!className){ toast("请选择班级"); return; }
+  const names=[...document.querySelectorAll(".cm-student:checked")].map(el=>el.value);
+  if(!names.length){ toast("请选择学生"); return; }
+  let okCount=0, failCount=0;
+  for(const name of names){
+    try{ await api("POST","/api/class-members",{class_name:className,student:name,teacher:currentUser.name}); okCount++; }
+    catch(e){ failCount++; }
+  }
+  closeModal();
+  toast(`已加入 ${okCount} 人${failCount?"（"+failCount+" 人已存在/失败）":""}`);
+}
+async function pcClassMembers(className){
+  try{
+    const list=await api("GET","/api/class-members?class="+encodeURIComponent(className));
+    openModal("班级成员 · "+className, list.length?list.map(m=>`<div class="list-row"><div style="flex:1"><div>${esc(m.student)}</div><div class="sub">${esc(m.teacher)}${m.teacher_account?`（${esc(m.teacher_account)}）`:""} 邀请 · ${esc(m.created)}</div></div><span class="link danger" onclick="pcRemoveMember(${m.id})">移出</span></div>`).join(""):`<div class="empty">暂无成员</div>`,`<button class="btn btn-ghost" onclick="closeModal()">关闭</button>`);
+  }catch(e){ toast(e.message); }
+}
+async function pcRemoveMember(id){
+  try{ await api("DELETE","/api/class-members/"+id); toast("已移出"); }catch(e){ toast(e.message); }
+}
+/* 培训班导入导出：表头 → 班级名称、负责教师、学员数、培训周期（如 16 周） */
+function exportClasses(){
+  downloadCSV("培训班列表.csv",[["编号","班级名称","负责教师","学员数","培训周期","进度%","状态"],...DB.classes.map(c=>[c.id,c.name,c.teacher,c.students,c.plan,c.progress,c.status])]);
+  toast("培训班已导出");
+}
+function importClasses(){
+  if(!guestGuard("class-import","导入培训班")) return;
+  pickCSV(async rows=>{
+    const list=csvObjects(rows);
+    if(!list.length){ toast("CSV 中没有数据行"); return; }
+    let ok=0,fail=0;
+    for(const o of list){
+      const name=csvVal(o,["班级名称","名称","name"]);
+      if(!name){ fail++; continue; }
+      try{
+        await api("POST","/api/classes",{name,
+          teacher:csvVal(o,["负责教师","教师","teacher"])||"待定",
+          students:parseInt(csvVal(o,["学员数","人数","students"]))||30,
+          weeks:parseInt(csvVal(o,["培训周期","周期","weeks"]))||10});
+        ok++;
+      }catch(e){ fail++; }
+    }
+    await reload(["classes","overview"]);
+    importDone("培训班",ok,fail,()=>nav("class-list"));
+  });
+}
+
+/* ============ 学习进度追踪 ============ */
+reg("progress","学习进度追踪",()=>`
+  <div class="page-head"><h2>学习进度追踪</h2></div>
+  <div class="card panel">
+    <div class="panel-head"><div></div><button class="btn btn-ghost btn-sm" onclick="exportProgress()">导出 CSV</button></div>
+    <table><colgroup><col style="width:20%"><col style="width:24%"><col style="width:30%"><col style="width:14%"><col style="width:12%"></colgroup>
+    <thead><tr><th>学员</th><th>课程</th><th>完成进度</th><th>作业 / 均分</th><th>状态</th></tr></thead>
+    <tbody>${DB.reports.map(r=>`<tr><td>${esc(r.student)}</td><td>${esc(r.course)}</td>
+      <td><div style="display:flex;align-items:center;gap:10px"><div class="progress" style="flex:1"><i style="width:${r.progress}%;background:${r.progress>=60?"var(--primary)":"var(--red)"}"></i></div><span class="sub">${r.progress}%</span></div></td>
+      <td>${r.done} · ${r.avg} 分</td><td>${r.progress>=60?'<span class="badge badge-green">正常</span>':'<span class="badge badge-red">滞后预警</span>'}</td></tr>`).join("")}</tbody></table>
+  </div>`);
+/* 学习进度导出 */
+function exportProgress(){
+  downloadCSV("学习进度.csv",[["学员","课程","进度%","作业完成","平均分","状态"],...DB.reports.map(r=>[r.student,r.course,r.progress,r.done,r.avg,r.progress>=60?"正常":"滞后预警"])]);
+  toast("学习进度已导出");
+}
+
+/* ============ 账号权限 ============ */
+reg("account","账号权限",()=>`
+  <div class="page-head"><h2>账号权限</h2></div>
+  <div class="card panel">
+    <div class="panel-head">
+      <button class="btn btn-primary btn-sm" onclick="userForm()">+ 新增账号</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="exportAccounts()">导出 CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="importAccounts()">导入 CSV</button>
+      </div>
+    </div>
+    <table><colgroup><col style="width:16%"><col style="width:16%"><col style="width:14%"><col style="width:24%"><col style="width:14%"><col style="width:16%"></colgroup>
+    <thead><tr><th>账号</th><th>姓名</th><th>角色</th><th>部门 / 班级</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>${DB.users.map(u=>`<tr><td>${u.account}</td><td>${esc(u.name)}</td><td><span class="badge badge-blue">${u.role}</span></td><td>${esc(u.dept)}</td><td>${statusBadge(u.status)}</td>
+      <td><span class="link" onclick="userForm('${u.account}')">编辑</span> · <span class="link" onclick="toggleUser('${u.account}')">${u.status==="启用"?"停用":"启用"}</span> · <span class="link" onclick="resetPass('${u.account}')">重置密码</span></td></tr>`).join("")}</tbody></table>
+  </div>`);
+function userForm(account){
+  const u=account?DB.users.find(x=>x.account===account):{name:"",role:"学生",dept:""};
+  openModal(account?"编辑账号":"新增账号",`
+    <div class="form-grid">
+      ${account?`<div class="field"><label>账号</label><input value="${u.account}" disabled></div>`:`<div class="field"><label>登录账号</label><input id="u-account"></div>`}
+      <div class="field"><label>姓名</label><input id="u-name" value="${esc(u.name)}"></div>
+      <div class="field"><label>角色</label><select id="u-role"><option ${u.role==="学生"?"selected":""}>学生</option><option ${u.role==="家长"?"selected":""}>家长</option><option ${u.role==="教师"?"selected":""}>教师</option><option ${u.role==="教秘"?"selected":""}>教秘</option><option ${u.role==="企业导师"?"selected":""}>企业导师</option><option ${u.role==="企业教秘"?"selected":""}>企业教秘</option><option ${u.role==="企业学员"?"selected":""}>企业学员</option><option ${u.role==="管理员"?"selected":""}>管理员</option></select></div>
+      <div class="field"><label>部门 / 班级</label><input id="u-dept" value="${esc(u.dept)}"></div>
+    </div>`,`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveUser('${account||""}')">保存</button>`);
+}
+async function saveUser(account){
+  if(!guestGuard("user-save","保存账号")) return;
+  const name=document.getElementById("u-name").value.trim(); if(!name){ toast("请填写姓名"); return; }
+  const data={name,role:document.getElementById("u-role").value,dept:document.getElementById("u-dept").value.trim()};
+  try{
+    const accEl=document.getElementById("u-account");
+    const acc=(accEl&&accEl.value.trim())||undefined;
+    if(account) await api("PUT","/api/users/"+account,data);
+    else await api("POST","/api/users",Object.assign({account:acc},data));
+    await reload(["users"]);
+    closeModal(); toast("账号已保存"); nav("account");
+  }catch(e){ toast(e.message); }
+}
+async function toggleUser(account){
+  try{ await api("PUT","/api/users/"+account+"/toggle"); await reload(["users"]); toast("账号状态已更新"); nav("account"); }catch(e){ toast(e.message); }
+}
+async function resetPass(account){
+  if(!confirm("确认将该账号密码重置为 123456？"))return;
+  try{ await api("PUT","/api/users/"+account+"/reset-pass"); toast("密码已重置为 123456"); }catch(e){ toast(e.message); }
+}
+/* 账号导入导出：表头 → 账号、姓名、角色、部门/班级 */
+function exportAccounts(){
+  downloadCSV("账号权限.csv",[["账号","姓名","角色","部门/班级","状态","最近登录"],...DB.users.map(u=>[u.account,u.name,u.role,u.dept,u.status,u.last])]);
+  toast("账号已导出（默认密码 123456）");
+}
+function importAccounts(){
+  if(!guestGuard("account-import","导入账号")) return;
+  pickCSV(async rows=>{
+    const list=csvObjects(rows);
+    if(!list.length){ toast("CSV 中没有数据行"); return; }
+    let ok=0,fail=0;
+    for(const o of list){
+      const account=csvVal(o,["账号","account"]),name=csvVal(o,["姓名","name"]);
+      if(!account||!name){ fail++; continue; }
+      try{
+        await api("POST","/api/users",{account,name,role:csvVal(o,["角色","role"])||"学生",dept:csvVal(o,["部门/班级","部门","dept"])});
+        ok++;
+      }catch(e){ fail++; }
+    }
+    await reload(["users"]);
+    importDone("账号",ok,fail,()=>nav("account"));
+  });
+}
+
+/* ============ 运营报表 ============ */
+reg("report-ops","运营报表",()=>{
+  const avgScore=Math.round(DB.answers.filter(a=>a.status==="已批改").reduce((s,a)=>s+a.score,0)/Math.max(1,DB.answers.filter(a=>a.status==="已批改").length));
+  const courseAvg=DB.courses.reduce((s,c)=>s+c.students,0);
+  return `
+  <div class="page-head"><h2>运营报表</h2></div>
+  <div class="cards stat-cards">
+    <div class="card stat"><div class="num">${DB.courses.length}</div><div class="label">课程总数</div></div>
+    <div class="card stat"><div class="num">${courseAvg}</div><div class="label">学员总人次</div></div>
+    <div class="card stat"><div class="num">${avgScore}</div><div class="label">已批改平均分</div></div>
+    <div class="card stat"><div class="num">${DB.certs.length}</div><div class="label">累计发证</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card panel"><div class="panel-head"><h3>课程学员分布</h3><button class="btn btn-ghost btn-sm" onclick="exportOps()">导出报表 CSV</button></div>
+      ${DB.courses.map(c=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(c.name)}</span><span class="sub">${c.students} 人</span></div><div class="progress" style="margin-top:6px"><i style="width:${Math.round(c.students/Math.max(...DB.courses.map(x=>x.students))*100)}%"></i></div></div>`).join("")}
+    </div>
+    <div class="card panel"><div class="panel-head"><h3>成绩等级分布</h3></div>
+      ${["优秀","良好","合格","不合格"].map(g=>{const n=DB.answers.filter(a=>a.status==="已批改"&&grade(a.score)===g).length;const col={优秀:"var(--green)",良好:"var(--blue)",合格:"var(--amber)",不合格:"var(--red)"}[g];return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${g}</span><span class="sub">${n} 人</span></div><div class="progress" style="margin-top:6px"><i style="width:${Math.round(n/Math.max(1,DB.answers.length)*100)}%;background:${col}"></i></div></div>`}).join("")}
+    </div>
+  </div>`;
+});
+/* 运营报表导出：汇总指标 + 课程分布 + 成绩等级分布 */
+function exportOps(){
+  const done=DB.answers.filter(a=>a.status==="已批改");
+  const avg=Math.round(done.reduce((s,a)=>s+a.score,0)/Math.max(1,done.length));
+  downloadCSV("运营报表.csv",[
+    ["汇总指标","数值"],
+    ["课程总数",DB.courses.length],
+    ["学员总人次",DB.courses.reduce((s,c)=>s+Number(c.students||0),0)],
+    ["已批改平均分",avg],
+    ["累计发证",DB.certs.length],
+    [],
+    ["课程","学员数"],
+    ...DB.courses.map(c=>[c.name,c.students]),
+    [],
+    ["成绩等级","人数"],
+    ...["优秀","良好","合格","不合格"].map(g=>[g,done.filter(a=>grade(a.score)===g).length])
+  ]);
+  toast("运营报表已导出");
+}
+
+/* ============ 财务报表 ============ */
+reg("finance","财务报表",()=>{
+  const rows=DB.finance||[];
+  const income=rows.filter(r=>r.type==="收入").reduce((s,r)=>s+Number(r.amount||0),0);
+  const expense=rows.filter(r=>r.type==="支出").reduce((s,r)=>s+Number(r.amount||0),0);
+  const balance=income-expense;
+  const fmt=n=>"¥"+Number(n).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  return `
+  <div class="page-head"><h2>财务报表</h2></div>
+  <div class="cards stat-cards">
+    <div class="card stat"><div class="label">总收入</div><div class="num" style="color:var(--green)">${fmt(income)}</div></div>
+    <div class="card stat"><div class="label">总支出</div><div class="num" style="color:var(--red)">${fmt(expense)}</div></div>
+    <div class="card stat"><div class="label">结余</div><div class="num">${fmt(balance)}</div></div>
+    <div class="card stat"><div class="label">收支笔数</div><div class="num">${rows.length}</div></div>
+  </div>
+  <div class="card panel">
+    <div class="panel-head"><h3>收支明细</h3><span class="link" onclick="exportFinance()">导出 CSV</span></div>
+    <table>
+      <colgroup><col style="width:10%"><col style="width:14%"><col style="width:30%"><col style="width:16%"><col style="width:18%"><col style="width:12%"></colgroup>
+      <thead><tr><th>类型</th><th>分类</th><th>项目说明</th><th>金额</th><th>日期</th><th>状态</th></tr></thead>
+      <tbody>${rows.map(r=>`
+        <tr>
+          <td><span class="badge ${r.type==="收入"?"badge-green":"badge-red"}">${esc(r.type)}</span></td>
+          <td>${esc(r.category)}</td>
+          <td>${esc(r.item)}</td>
+          <td style="color:${r.type==="收入"?"var(--green)":"var(--red)"}">${fmt(Number(r.amount||0))}</td>
+          <td>${esc(r.date)}</td>
+          <td>${statusBadge(r.status)}</td>
+        </tr>`).join("")||`<tr><td colspan="6" class="sub" style="padding:20px;text-align:center">暂无财务记录</td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+});
+function exportFinance(){
+  const rows=DB.finance||[];
+  downloadCSV("财务报表.csv",[
+    ["类型","分类","项目说明","金额","日期","关联对象","状态"],
+    ...rows.map(r=>[r.type,r.category,r.item,r.amount,r.date,r.related,r.status])
+  ]);
+}
+
+/* ============ 企业端数据存档 ============ */
+reg("ent-archive","企业存档",()=>{
+  const entUsers=DB.users.filter(u=>["企业导师","企业学员"].includes(u.role));
+  const videos=[
+    ...DB.courses.filter(c=>c.video_url).map(c=>({kind:"课程录播",title:c.name,owner:c.teacher,url:c.video_url,name:c.video_name,time:""})),
+    ...DB.answers.filter(a=>a.video_url).map(a=>({kind:"作业回放",title:a.exam,owner:a.student,url:a.video_url,name:a.video_name,time:a.time}))
+  ];
+  return `
+  <div class="page-head"><h2>企业数据存档</h2></div>
+  <div class="cards stat-cards">
+    <div class="card stat"><div class="label">企业人员</div><div class="num">${entUsers.length}</div></div>
+    <div class="card stat"><div class="label">作业历史</div><div class="num">${DB.answers.length}</div></div>
+    <div class="card stat"><div class="label">录播 / 回放</div><div class="num">${videos.length}</div></div>
+    <div class="card stat"><div class="label">浏览日志</div><div class="num">${DB.logs.length}</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card panel">
+      <div class="panel-head"><h3>企业人员档案</h3><button class="btn btn-ghost btn-sm" onclick="exportArchive()">导出存档 CSV</button></div>
+      <table>
+        <colgroup><col style="width:24%"><col style="width:24%"><col style="width:22%"><col style="width:30%"></colgroup>
+        <thead><tr><th>账号</th><th>姓名</th><th>角色</th><th>部门 / 状态</th></tr></thead>
+        <tbody>${entUsers.map(u=>`<tr><td>${esc(u.account)}</td><td>${esc(u.name)}</td><td>${esc(u.role)}</td><td>${esc(u.dept)} · ${statusBadge(u.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="sub" style="padding:18px;text-align:center">暂无企业人员</td></tr>`}</tbody>
+      </table>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>录播与作业回放</h3></div>
+      <table>
+        <colgroup><col style="width:18%"><col style="width:34%"><col style="width:24%"><col style="width:24%"></colgroup>
+        <thead><tr><th>类型</th><th>标题</th><th>归属</th><th>回放</th></tr></thead>
+        <tbody>${videos.map(v=>`<tr><td>${esc(v.kind)}</td><td>${esc(v.title)}</td><td>${esc(v.owner)}</td><td><span class="link" onclick="openArchiveVideo('${esc(v.url)}','${esc(v.name)}')">▶ 播放</span></td></tr>`).join("")||`<tr><td colspan="4" class="sub" style="padding:18px;text-align:center">暂无录播文件</td></tr>`}</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card panel">
+      <div class="panel-head"><h3>作业历史提交记录</h3></div>
+      <table>
+        <colgroup><col style="width:22%"><col style="width:30%"><col style="width:22%"><col style="width:14%"><col style="width:12%"></colgroup>
+        <thead><tr><th>学员</th><th>任务</th><th>提交时间</th><th>状态</th><th>回放</th></tr></thead>
+        <tbody>${DB.answers.map(a=>`<tr><td>${esc(a.student)}</td><td>${esc(a.exam)}</td><td>${esc(a.time)}</td><td>${statusBadge(a.status)}</td><td>${a.video_url?`<span class="link" onclick="openArchiveVideo('${esc(a.video_url)}','${esc(a.video_name)}')">▶</span>`:"—"}</td></tr>`).join("")||`<tr><td colspan="5" class="sub" style="padding:18px;text-align:center">暂无作业记录</td></tr>`}</tbody>
+      </table>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>浏览 / 操作日志</h3></div>
+      <table>
+        <colgroup><col style="width:30%"><col style="width:18%"><col style="width:36%"><col style="width:16%"></colgroup>
+        <thead><tr><th>时间</th><th>账号</th><th>事件</th><th>级别</th></tr></thead>
+        <tbody>${DB.logs.slice(0,10).map(l=>`<tr><td>${esc(l.time)}</td><td>${esc(l.account)}</td><td>${esc(l.event)}</td><td>${esc(l.level)}</td></tr>`).join("")||`<tr><td colspan="4" class="sub" style="padding:18px;text-align:center">暂无日志</td></tr>`}</tbody>
+      </table>
+    </div>
+  </div>`;
+});
+/* 企业存档导出：企业人员档案 + 作业历史提交记录 */
+function exportArchive(){
+  const entUsers=DB.users.filter(u=>["企业导师","企业学员"].includes(u.role));
+  downloadCSV("企业存档.csv",[
+    ["企业人员档案"],
+    ["账号","姓名","角色","部门","状态"],
+    ...entUsers.map(u=>[u.account,u.name,u.role,u.dept,u.status]),
+    [],
+    ["作业历史提交记录"],
+    ["学员","任务","提交时间","状态","答案号"],
+    ...DB.answers.map(a=>[a.student,a.exam,a.time,a.status,a.no])
+  ]);
+  toast("企业存档已导出");
+}
+
+/* ============ 安全监控 ============ */
+reg("security","安全监控",()=>{
+  const alarms=DB.logs.filter(l=>l.level==="告警").length;
+  return `
+  <div class="page-head"><h2>安全监控</h2></div>
+  <div class="cards stat-cards" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card stat"><div class="label">审计日志总数</div><div class="num">${DB.logs.length}</div></div>
+    <div class="card stat"><div class="label">告警事件</div><div class="num" style="color:var(--red)">${alarms}</div></div>
+    <div class="card stat"><div class="label">日志级别</div><div class="num" style="font-size:16px">信息 / 告警 / 异常</div></div>
+  </div>
+  <div class="card panel">
+    <div class="panel-head"><h3>系统日志</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="exportLogs()">导出 CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="fakeLog()">模拟异常告警</button>
+      </div>
+    </div>
+    <table><colgroup><col style="width:18%"><col style="width:14%"><col style="width:40%"><col style="width:16%"><col style="width:12%"></colgroup>
+    <thead><tr><th>时间</th><th>账号</th><th>事件</th><th>来源</th><th>级别</th></tr></thead>
+    <tbody>${DB.logs.map(l=>`<tr><td class="sub">${l.time}</td><td>${esc(l.account)}</td><td>${esc(l.event)}</td><td class="sub">${esc(l.src)}</td><td><span class="badge ${l.level==="告警"?"badge-red":"badge-blue"}">${l.level}</span></td></tr>`).join("")}</tbody></table>
+  </div>`;
+});
+async function fakeLog(){
+  try{ await api("POST","/api/logs",{account:"stu07",event:"模拟触发切屏告警，账号临时锁定",level:"告警"});
+    await reload(["logs"]);
+    toast("已记录告警"); nav("security");
+  }catch(e){ toast(e.message); }
+}
+/* 安全审计日志导出 */
+function exportLogs(){
+  downloadCSV("系统日志.csv",[["时间","账号","事件","来源","级别"],...DB.logs.map(l=>[l.time,l.account,l.event,l.src,l.level])]);
+  toast("系统日志已导出");
+}
+
+window.addEventListener("hashchange",()=>{ if(document.getElementById("app").classList.contains("on")) nav(location.hash.replace("#","")||"dashboard"); });
+</script>
+</body>
+</html>

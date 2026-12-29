@@ -1,0 +1,16 @@
+{
+  "name": "elms-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "在线学习管理系统后端：Express + MySQL",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "initdb": "node init-db.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.5.0",
+    "mysql2": "^3.11.5"
+  }
+}
